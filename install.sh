@@ -46,11 +46,26 @@ GH_BASE="${RST_GITHUB_BASE:-https://github.com/$GH_REPO/releases}"
 GH_API="${RST_GITHUB_API:-https://api.github.com/repos/$GH_REPO/releases?per_page=10}"
 TOKEN="release-manifest.token"
 APP_ID="rst_elastic_ai_copilot"
-# Release signing key, public half (same as app/keys/license_public.pem and the key in
-# deploy/rst-update.sh). RELEASE_PUBKEY (a PEM path) replaces it for tests; `sudo bash`
-# drops the caller's environment, so a customer install uses the embedded key.
+# Release signing keys, public halves (same as in deploy/rst-update.sh and the gateway).
+# Releases up to OLD_KEY_UP_TO are signed with the old key, which is also the license
+# key; it vouches for nothing newer. RELEASE_PUBKEY and RELEASE_PUBKEY_OLD (PEM paths)
+# replace both for tests; `sudo bash` drops the caller's environment, so a customer
+# install uses the embedded keys.
 RELEASE_PUBKEY="${RELEASE_PUBKEY:-}"
+RELEASE_PUBKEY_OLD="${RELEASE_PUBKEY_OLD:-}"
+OLD_KEY_UP_TO="${RST_OLD_KEY_UP_TO:-1.2.29}"  # overridable for the tests
 EMBEDDED_PUBKEY='-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAlmVdJtyICgBSF22d0P6K
+D7Mv6XXsBwbzN3og+ZGLBphZpeeI0EP0gFedeuuLFeQ0kduCMIRQqlEYvbqc/3Aa
+/WgjjW+2Ype4fgc2j9UQqZkj2Wp+Cl2v+GvXoLBGh2QQm0dEn7sBHmMTiGTzLdzT
+Hv+k0LH9TFxR3UffJ2bh8lpW6jNJMospiRg3VC5jcTefw4mYjWa8v4RYPYDUqUDh
+MjFSz+8yhSeQ3O2sgg233hY2Ufjg85vxOSpCiss+0IjRBDJXtid+dmf/Y79f1svg
+xCS9FPap4xO+q3FgMWebN0NoZnPZ4YeiyjHywle5HcccaZGCyL6PRwbccOYWmBsl
+Dh2qjip6Jr9+BTbmDjVmzYegoulYCrBlsu0aJWoZZOz/eRYQaHKUhQSvSJN1QNre
+msED2UZlPxyXTSqWISoHn9bKFAk5X7IJF2OmXvXsS8QqBAmjv9fHMGVTN8BkCWnM
+H5upBkZVgUOLSzI7EXxrUgD4Nb2BPquA7sfU8BrMFfYxAgMBAAE=
+-----END PUBLIC KEY-----'
+EMBEDDED_PUBKEY_OLD='-----BEGIN PUBLIC KEY-----
 MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAwTYg2qVbcBoqHh85EbXw
 CAxb0a2mGKZS+rWjXaFGU07A8cYJkTUvec1e/ElLXCB5MD80fuL28nI0xtBEhrBg
 Q7yvAhxCKyyCJ5IEaFjHTGjTQguBIMaG0qRQ1PuwtiAb1Lz2ro+jdtm/aIVfDEFS
@@ -99,8 +114,13 @@ fi
 
 # Scratch space for the manifest (and, when installing, the archive).
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
-if [ -n "$RELEASE_PUBKEY" ]; then cp "$RELEASE_PUBKEY" "$WORK/pub.pem"
-else printf '%s\n' "$EMBEDDED_PUBKEY" > "$WORK/pub.pem"; fi
+if [ -n "$RELEASE_PUBKEY" ]; then
+  cp "$RELEASE_PUBKEY" "$WORK/pub.pem"
+  if [ -n "$RELEASE_PUBKEY_OLD" ]; then cp "$RELEASE_PUBKEY_OLD" "$WORK/pub-old.pem"; fi
+else
+  printf '%s\n' "$EMBEDDED_PUBKEY" > "$WORK/pub.pem"
+  printf '%s\n' "$EMBEDDED_PUBKEY_OLD" > "$WORK/pub-old.pem"
+fi
 
 # A stalled GitHub download (common from mainland China) counts as a failure: give up
 # below 10 KB/s for 30 s so the mirror gets its turn.
@@ -140,6 +160,11 @@ fetch_token() {  # src version
   rm -f "$WORK/token"; return 1
 }
 
+signed_by() {  # <public key PEM>: does it verify $WORK/sig over $WORK/payload?
+  [ -f "$1" ] && openssl dgst -sha256 -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:-2 \
+    -verify "$1" -signature "$WORK/sig" "$WORK/payload" >/dev/null 2>&1
+}
+
 # Verify $WORK/token for <version>: signature, product, version. Sets SIGNED_SHA.
 # Any failure exits: a bad manifest means someone is serving a forged release.
 verify_token() {  # version
@@ -148,8 +173,7 @@ verify_token() {  # version
   [ -n "$payload_b64" ] && [ -n "$sig_b64" ] || fail "$bad"
   printf '%s' "$payload_b64" > "$WORK/payload"
   printf '%s' "$sig_b64" | base64 -d > "$WORK/sig" 2>/dev/null || fail "$bad"
-  openssl dgst -sha256 -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:-2 \
-    -verify "$WORK/pub.pem" -signature "$WORK/sig" "$WORK/payload" >/dev/null 2>&1 \
+  signed_by "$WORK/pub.pem" || { ! newer "$1" "$OLD_KEY_UP_TO" && signed_by "$WORK/pub-old.pem"; } \
     || fail "release signature check FAILED for $1: it was not signed by Reallysec. Nothing was installed."
   payload="$(base64 -d < "$WORK/payload" 2>/dev/null)" || fail "$bad"
   printf '%s' "$payload" | grep -q "\"app_id\":\"$APP_ID\"" \
