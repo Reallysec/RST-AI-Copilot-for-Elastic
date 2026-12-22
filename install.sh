@@ -53,7 +53,7 @@ APP_ID="rst_elastic_ai_copilot"
 # install uses the embedded keys.
 RELEASE_PUBKEY="${RELEASE_PUBKEY:-}"
 RELEASE_PUBKEY_OLD="${RELEASE_PUBKEY_OLD:-}"
-OLD_KEY_UP_TO="${RST_OLD_KEY_UP_TO:-1.2.29}"  # overridable for the tests
+OLD_KEY_UP_TO="${RST_OLD_KEY_UP_TO:-1.2.30}"  # overridable for the tests
 EMBEDDED_PUBKEY='-----BEGIN PUBLIC KEY-----
 MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAlmVdJtyICgBSF22d0P6K
 D7Mv6XXsBwbzN3og+ZGLBphZpeeI0EP0gFedeuuLFeQ0kduCMIRQqlEYvbqc/3Aa
