@@ -1,0 +1,4 @@
+title = "RST AI Copilot for Elastic"
+
+[extend]
+useDefault = true

@@ -1,0 +1,40 @@
+**/__pycache__
+**/.venv
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pyc
+**/.pytest_cache
+**/eval/last_run.json
+**/eval/failed_cases.yaml
+**/server_guid
+**/license.key
+node_modules
+.git
+.github
+docs
+**/*.md
+!**/README.md
+# Shown when a license is activated (Dockerfile frontend stage) and shipped in the image.
+!LICENSE-COMMERCIAL.md
+!THIRD-PARTY-NOTICES.md
+# Shown on the update page.
+!docs/RELEASE-NOTES.md
+kibana-plugin/build
+kibana-plugin/target
+kibana-plugin/node_modules
+
+# Developer scratch copies. `.gitignore` alone is NOT enough: a pattern ignored
+# by git still exists in the working tree, and the working tree is the docker
+# build context.
+**/*.fork-pre-converge
+**/*.orig
+**/*.rej
+**/*.bak
+**/*~
+
+# Test and evaluation material: not needed at runtime. main.py writes
+# eval/failed_cases.yaml, so that directory is recreated then.
+**/tests
+**/eval
+

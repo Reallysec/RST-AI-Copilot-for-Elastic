@@ -4,15 +4,17 @@ Anhui Reallysec Information Technology Ltd. ("Reallysec") takes the
 security of its software seriously, including all repositories in
 the [reallysec](https://github.com/reallysec) GitHub organization.
 
-If you believe you have found a security vulnerability in RST Elastic AI
-Copilot, please report it to us as described below.
+If you believe you have found a security vulnerability in RST AI Copilot for
+Elastic, please report it to us as described below.
 
 ## Reporting Security Issues
 
 **Please do not report security vulnerabilities through public GitHub issues,
 discussions, or pull requests.**
 
-Instead, email [security@reallysec.com](mailto:security@reallysec.com).
+Instead, report it privately on GitHub
+([Security › Report a vulnerability](https://github.com/reallysec/RST-AI-Copilot-for-Elastic/security/advisories/new))
+or email [security@reallysec.com](mailto:security@reallysec.com).
 
 Please include the requested information listed below (as much as you can
 provide) to help us better understand the nature and scope of the possible
@@ -20,8 +22,9 @@ issue:
 
 - Type of issue (for example, injection, authentication bypass, information
   disclosure, server-side request forgery)
-- Affected version and edition (Community, Professional, or Enterprise)
-- Deployment method (delivery bundle, Docker Compose, other) and any special
+- Affected version and edition (open source or Enterprise)
+- Source files involved, if you know them
+- Deployment method (official bundle, built from source, other) and any special
   configuration required to reproduce the issue
 - Step-by-step instructions to reproduce the issue
 - Proof-of-concept or exploit code, if possible
@@ -48,10 +51,12 @@ before disclosing the issue publicly.
 Security fixes are provided for the latest minor release. Users of earlier
 versions should upgrade to receive fixes.
 
-| Version | Supported |
-|---|---|
-| 1.2.x | :white_check_mark: |
-| < 1.2 | :x: |
+## Scope
+
+In scope: the source code in this repository, the official bundle including the
+Enterprise modules, the configuration `deploy.sh` generates, and the online
+update mechanism. Out of scope: deployments that weakened the defaults, and
+third-party services the product connects to.
 
 ## Preferred Languages
 
@@ -64,12 +69,12 @@ We prefer all communications to be in English or Chinese.
 安徽斯普朗克信息技术有限公司高度重视其软件的安全性，包括 GitHub 组织
 [reallysec](https://github.com/reallysec) 下的全部源代码仓库。
 
-**请勿通过公开的 GitHub issue、讨论区或 pull request 报告安全漏洞。** 请发送邮件至
+**请勿通过公开的 GitHub issue、讨论区或 pull request 报告安全漏洞。** 请在 GitHub 上
+[私下提交](https://github.com/reallysec/RST-AI-Copilot-for-Elastic/security/advisories/new)，或发邮件至
 [security@reallysec.com](mailto:security@reallysec.com)，并尽可能提供：问题类型、受影响的
-版本与版本类型、部署方式及复现所需的特殊配置、相关源文件路径、复现步骤、概念验证代码，
+版本号以及是开源版还是企业版、部署方式及复现所需的特殊配置、相关源文件路径、复现步骤、概念验证代码，
 以及影响评估。报告中请勿包含凭据、许可密钥或客户数据。
 
 我们将在 3 个工作日内确认收到报告，10 个工作日内给出初步评估，并在修复过程中保持沟通；
 除非您希望匿名，我们会在发版说明中致谢。我们遵循协调披露原则，请在报告之日起 90 天内
-（或修复发布前，以较早者为准）不要公开披露该问题。安全修复仅针对最新次版本（当前为
-1.2.x）提供。沟通语言可使用中文或英文。
+（或修复发布前，以较早者为准）不要公开披露该问题。安全修复仅针对最新次版本提供。沟通语言可使用中文或英文。

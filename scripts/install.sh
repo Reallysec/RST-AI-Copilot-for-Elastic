@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Anhui Reallysec Information Technology Ltd.
 # One-command installer for RST AI Copilot for Elastic.
 #
 #   curl -fsSL https://github.com/reallysec/RST-AI-Copilot-for-Elastic/releases/latest/download/install.sh | sudo bash
 #
 # Options: --version <x.y.z> (default: the newest signed release)   --dir <path> (default below)
-#          --mirror github|cn   github: GitHub Releases only; cn: China mirror (Tencent COS) first,
-#                               GitHub second. Default: GitHub first, the China mirror when it fails.
+#          --mirror github|cn   github (default): GitHub Releases only; cn: China mirror
+#                               (Tencent COS) first, GitHub second.
 #                               Same as env RST_MIRROR=github|cn.
 #          --site "<domain or IP> ..."   access address passed to deploy.sh (default: detected)
 #          --download-only   verify and save the archive in the current directory, deploy nothing
 #                            (carry it to an air-gapped host and run deploy.sh there)
 #
-# Every edition is the same archive: without a license it runs as the Community Edition;
-# importing a license in Settings -> License unlocks Professional or Enterprise in place.
+# Both editions are the same archive: without a license it runs as the open source edition;
+# activating one on the License page unlocks the Enterprise features in place.
 # deploy.sh asks nothing: Elasticsearch, models and the license are set in the web UI after.
 # Every release is checked against its signed manifest (release-manifest.token, signed with
 # the Reallysec release key embedded below): the archive must match the signed sha256, or
@@ -35,8 +37,8 @@ DIR="/opt/rst-ai-copilot-for-elastic"
 # so a fresh directory would look like data loss and a new host fingerprint.
 LEGACY_DIR="/opt/rst-elastic-ai-copilot"
 [ -f "$LEGACY_DIR/.env" ] && DIR="$LEGACY_DIR"
-# China mirror: the COS update site shared with RST AI Fabric (the same one gateways use
-# for online updates): <base>/releases/rst-ai-copilot-for-elastic/<version>/<file> and
+# China mirror: the COS update site shared with RST AI Fabric (gateways use it when
+# RST_UPDATE_MIRROR_URL is set): <base>/releases/rst-ai-copilot-for-elastic/<version>/<file> and
 # .../latest/VERSION. RST_COS_BASE overrides the host (tests).
 COS_BASE="${RST_COS_BASE:-https://updates.reallysec.com}"
 COS_PREFIX="releases/rst-ai-copilot-for-elastic"
@@ -85,7 +87,7 @@ while [ $# -gt 0 ]; do
     --dir)     DIR="${2:?}"; shift 2 ;;
     --mirror)  MIRROR="${2:?}"; shift 2 ;;
     --site)    SITE="${2:?}"; shift 2 ;;
-    -h|--help) sed -n '2,21p' "$0" 2>/dev/null || true; exit 0 ;;
+    -h|--help) sed -n '4,23p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -94,9 +96,8 @@ say()  { printf '%s\n' "$*"; }
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 case "$MIRROR" in
-  "")     ORDER="github cn" ;;
-  github) ORDER="github" ;;
-  cn)     ORDER="cn github" ;;
+  ""|github) ORDER="github" ;;
+  cn)        ORDER="cn github" ;;
   *) fail "--mirror must be github or cn" ;;
 esac
 [ -z "$VERSION" ] || printf '%s' "$VERSION" | grep -Eq '^[0-9]+(\.[0-9]+)*$' || fail "bad --version: $VERSION"
@@ -122,8 +123,8 @@ else
   printf '%s\n' "$EMBEDDED_PUBKEY_OLD" > "$WORK/pub-old.pem"
 fi
 
-# A stalled GitHub download (common from mainland China) counts as a failure: give up
-# below 10 KB/s for 30 s so the mirror gets its turn.
+# A stalled download counts as a failure: give up below 10 KB/s for 30 s so the next
+# source, if any, gets its turn.
 CURL=(curl -fL --retry 2 --connect-timeout 15 --speed-limit 10240 --speed-time 30)
 
 # Latest version from the /releases/latest redirect (no API call, no rate limit).
@@ -264,4 +265,5 @@ tar xzf "$ARCHIVE" -C "$DIR" --strip-components=1
 say "== unpacked; starting deploy.sh"
 cd "$DIR"
 rm -rf "$WORK"   # exec skips the EXIT trap
-exec ./deploy.sh ${SITE:+--site "$SITE"} </dev/null
+# "Command line" in the console's update history; deploy.sh alone is an offline bundle.
+RST_DEPLOY_METHOD=cli exec ./deploy.sh ${SITE:+--site "$SITE"} </dev/null

@@ -39,7 +39,7 @@ services:
     # Tag is installer-managed: rst-update.sh writes GATEWAY_IMAGE_TAG into .env
     # on a health-gated release install / rollback (P4). Default preserves the
     # pre-P4 behaviour when the var is unset.
-    image: rst-ai-copilot-for-elastic-gateway:${GATEWAY_IMAGE_TAG:-1.2.31}
+    image: rst-ai-copilot-for-elastic-gateway:${GATEWAY_IMAGE_TAG:-1.3.0}
     container_name: rst-ai-copilot-for-elastic-gateway
     restart: unless-stopped
     # Resource ceiling so one runaway request / memory leak can't starve the
@@ -148,20 +148,22 @@ services:
       # Current running version — the heartbeat sends it, and the server only
       # offers a release/content pack newer than this. Keep in lockstep with
       # GATEWAY_IMAGE_TAG (rst-update.sh bumps the tag on install).
-      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.2.31}}
+      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.3.0}}
       # Content-pack cache under the /app/state volume so it survives image
       # swaps (default is a container-layer dir, lost on every update).
       - RST_CONTENT_DIR=/app/state/content
       # 0 = newer content packs from GitHub are only stored; an admin activates
       # one via POST /api/admin/content/rollback/<version>. Default 1 applies
-      # them after signature checks (EULA §7).
+      # them after signature checks.
       - RST_CONTENT_AUTO_APPLY=${RST_CONTENT_AUTO_APPLY:-1}
       # Release staging — a HOST bind mount (see volumes) so the host-side
       # rst-update.sh reads staged artifacts + current.json the container wrote.
       - RST_RELEASE_DIR=/app/release
-      # Update site (COS) asked before GitHub. `${VAR-default}`: unset = the default,
-      # set to EMPTY in .env = mirror off (GitHub only) - the empty value must reach the gateway.
-      - RST_UPDATE_MIRROR_URL=${RST_UPDATE_MIRROR_URL-https://updates.reallysec.com/releases/rst-ai-copilot-for-elastic}
+      # 0 = never contact the update sources (releases and content packs);
+      # upgrade with the delivery bundle.
+      - RST_UPDATE_CHECK=${RST_UPDATE_CHECK:-1}
+      # Update site asked before GitHub, for hosts that can't reach GitHub. Empty = GitHub only.
+      - RST_UPDATE_MIRROR_URL=${RST_UPDATE_MIRROR_URL:-}
       # One-click updater status (1.2.25+), see the read-only mount below.
       - RST_UPDATER_STATUS_DIR=/app/update-status
       # ── Audit (security product → recommend on) + retention ──
@@ -315,7 +317,7 @@ services:
       elasticsearch:
         condition: service_healthy
 
-  # Enterprise user table. Only needed when RST_USER_DB_URL is set; leave it
+  # User table. Only needed when RST_USER_DB_URL is set; leave it
   # stopped (`docker compose up -d gateway caddy`) on a single-account install.
   #
   # Backups: this volume holds the accounts. Losing it means everyone signs in

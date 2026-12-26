@@ -1,0 +1,3750 @@
+{
+  "rules": [
+    {
+      "rule_id": "NB-KRN-001",
+      "title": "禁用 IP 转发（非路由主机）",
+      "title_en": "Disable IP forwarding (non-router hosts)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1 访问控制",
+        "CIS-Linux-3.3.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1 Access control",
+        "CIS-Linux-3.3.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.ip_forward';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "临时禁用：`sysctl -w net.ipv4.ip_forward=0`；持久化写入 /etc/sysctl.d/。",
+      "remediation_template_en": "Disable at runtime: `sysctl -w net.ipv4.ip_forward=0`; persist it in /etc/sysctl.d/."
+    },
+    {
+      "rule_id": "NB-KRN-002",
+      "title": "禁止发送 ICMP 重定向（all）",
+      "title_en": "Do not send ICMP redirects (all)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.all.send_redirects';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-003",
+      "title": "禁止发送 ICMP 重定向（default）",
+      "title_en": "Do not send ICMP redirects (default)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.default.send_redirects';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-004",
+      "title": "禁止接受源路由包（all）",
+      "title_en": "Do not accept source-routed packets (all)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.all.accept_source_route';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-005",
+      "title": "禁止接受源路由包（default）",
+      "title_en": "Do not accept source-routed packets (default)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.default.accept_source_route';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-006",
+      "title": "禁止接受 ICMP 重定向（all）",
+      "title_en": "Do not accept ICMP redirects (all)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.4"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.4"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.all.accept_redirects';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-007",
+      "title": "禁止接受 ICMP 重定向（default）",
+      "title_en": "Do not accept ICMP redirects (default)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.4"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.4"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.default.accept_redirects';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-008",
+      "title": "禁止接受安全 ICMP 重定向（all）",
+      "title_en": "Do not accept secure ICMP redirects (all)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.5"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.5"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.all.secure_redirects';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-009",
+      "title": "记录异常来源包（martians）",
+      "title_en": "Log suspicious packets (martians)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.3 安全审计",
+        "CIS-Linux-3.3.6"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.3 Security audit",
+        "CIS-Linux-3.3.6"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.all.log_martians';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-010",
+      "title": "忽略广播 ICMP 请求",
+      "title_en": "Ignore broadcast ICMP requests",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.7"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.7"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.icmp_echo_ignore_broadcasts';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-011",
+      "title": "忽略伪造的 ICMP 错误响应",
+      "title_en": "Ignore bogus ICMP error responses",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.8"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.8"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.icmp_ignore_bogus_error_responses';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-012",
+      "title": "启用反向路径过滤（all）",
+      "title_en": "Enable reverse path filtering (all)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.9"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.9"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.all.rp_filter';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-013",
+      "title": "启用 TCP SYN Cookies（抗 SYN flood）",
+      "title_en": "Enable TCP SYN cookies (SYN flood protection)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.10"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.10"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.tcp_syncookies';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-014",
+      "title": "禁止接受 IPv6 ICMP 重定向",
+      "title_en": "Do not accept IPv6 ICMP redirects",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.11"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.11"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv6.conf.all.accept_redirects';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-015",
+      "title": "禁止接受 IPv6 路由通告",
+      "title_en": "Do not accept IPv6 router advertisements",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.12"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.12"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv6.conf.all.accept_ra';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-016",
+      "title": "启用完整地址空间随机化（ASLR）",
+      "title_en": "Enable full address space layout randomization (ASLR)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10 入侵防范",
+        "CIS-Linux-1.5.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10 Intrusion prevention",
+        "CIS-Linux-1.5.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='kernel.randomize_va_space';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "2",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-017",
+      "title": "禁止 setuid 程序生成 core dump",
+      "title_en": "Prevent setuid programs from dumping core",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.5.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.5.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='fs.suid_dumpable';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-018",
+      "title": "限制非特权用户读取内核环缓冲",
+      "title_en": "Restrict unprivileged access to the kernel ring buffer",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.3",
+        "CIS-Linux-1.5.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.3",
+        "CIS-Linux-1.5.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='kernel.dmesg_restrict';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-MOD-001",
+      "title": "禁用 cramfs 文件系统模块",
+      "title_en": "Disable the cramfs filesystem module",
+      "category": "内核模块最小化",
+      "category_en": "Kernel module minimization",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.1.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.1.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM kernel_modules WHERE name='cramfs';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用未使用的内核模块 cramfs：在 /etc/modprobe.d/ 中加 `install cramfs /bin/true`，并 `rmmod cramfs`（如已加载）。",
+      "remediation_template_en": "Disable the unused kernel module cramfs: add `install cramfs /bin/true` to /etc/modprobe.d/ and run `rmmod cramfs` (if loaded)."
+    },
+    {
+      "rule_id": "NB-MOD-002",
+      "title": "禁用 freevxfs 文件系统模块",
+      "title_en": "Disable the freevxfs filesystem module",
+      "category": "内核模块最小化",
+      "category_en": "Kernel module minimization",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.1.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.1.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM kernel_modules WHERE name='freevxfs';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用未使用的内核模块 freevxfs：在 /etc/modprobe.d/ 中加 `install freevxfs /bin/true`，并 `rmmod freevxfs`（如已加载）。",
+      "remediation_template_en": "Disable the unused kernel module freevxfs: add `install freevxfs /bin/true` to /etc/modprobe.d/ and run `rmmod freevxfs` (if loaded)."
+    },
+    {
+      "rule_id": "NB-MOD-003",
+      "title": "禁用 jffs2 文件系统模块",
+      "title_en": "Disable the jffs2 filesystem module",
+      "category": "内核模块最小化",
+      "category_en": "Kernel module minimization",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.1.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.1.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM kernel_modules WHERE name='jffs2';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用未使用的内核模块 jffs2：在 /etc/modprobe.d/ 中加 `install jffs2 /bin/true`，并 `rmmod jffs2`（如已加载）。",
+      "remediation_template_en": "Disable the unused kernel module jffs2: add `install jffs2 /bin/true` to /etc/modprobe.d/ and run `rmmod jffs2` (if loaded)."
+    },
+    {
+      "rule_id": "NB-MOD-004",
+      "title": "禁用 hfs 文件系统模块",
+      "title_en": "Disable the hfs filesystem module",
+      "category": "内核模块最小化",
+      "category_en": "Kernel module minimization",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.1.4"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.1.4"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM kernel_modules WHERE name='hfs';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用未使用的内核模块 hfs：在 /etc/modprobe.d/ 中加 `install hfs /bin/true`，并 `rmmod hfs`（如已加载）。",
+      "remediation_template_en": "Disable the unused kernel module hfs: add `install hfs /bin/true` to /etc/modprobe.d/ and run `rmmod hfs` (if loaded)."
+    },
+    {
+      "rule_id": "NB-MOD-005",
+      "title": "禁用 hfsplus 文件系统模块",
+      "title_en": "Disable the hfsplus filesystem module",
+      "category": "内核模块最小化",
+      "category_en": "Kernel module minimization",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.1.5"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.1.5"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM kernel_modules WHERE name='hfsplus';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用未使用的内核模块 hfsplus：在 /etc/modprobe.d/ 中加 `install hfsplus /bin/true`，并 `rmmod hfsplus`（如已加载）。",
+      "remediation_template_en": "Disable the unused kernel module hfsplus: add `install hfsplus /bin/true` to /etc/modprobe.d/ and run `rmmod hfsplus` (if loaded)."
+    },
+    {
+      "rule_id": "NB-MOD-006",
+      "title": "禁用 udf 文件系统模块",
+      "title_en": "Disable the udf filesystem module",
+      "category": "内核模块最小化",
+      "category_en": "Kernel module minimization",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.1.6"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.1.6"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM kernel_modules WHERE name='udf';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用未使用的内核模块 udf：在 /etc/modprobe.d/ 中加 `install udf /bin/true`，并 `rmmod udf`（如已加载）。",
+      "remediation_template_en": "Disable the unused kernel module udf: add `install udf /bin/true` to /etc/modprobe.d/ and run `rmmod udf` (if loaded)."
+    },
+    {
+      "rule_id": "NB-MOD-007",
+      "title": "禁用 USB 存储模块（防数据外带）",
+      "title_en": "Disable the USB storage module (prevent data exfiltration)",
+      "category": "内核模块最小化",
+      "category_en": "Kernel module minimization",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-1.1.10"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-1.1.10"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM kernel_modules WHERE name='usb-storage';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用未使用的内核模块 usb-storage：在 /etc/modprobe.d/ 中加 `install usb-storage /bin/true`，并 `rmmod usb-storage`（如已加载）。",
+      "remediation_template_en": "Disable the unused kernel module usb-storage: add `install usb-storage /bin/true` to /etc/modprobe.d/ and run `rmmod usb-storage` (if loaded)."
+    },
+    {
+      "rule_id": "NB-MOD-008",
+      "title": "禁用 DCCP 协议模块",
+      "title_en": "Disable the DCCP protocol module",
+      "category": "内核模块最小化",
+      "category_en": "Kernel module minimization",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-3.4.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-3.4.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM kernel_modules WHERE name='dccp';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用未使用的内核模块 dccp：在 /etc/modprobe.d/ 中加 `install dccp /bin/true`，并 `rmmod dccp`（如已加载）。",
+      "remediation_template_en": "Disable the unused kernel module dccp: add `install dccp /bin/true` to /etc/modprobe.d/ and run `rmmod dccp` (if loaded)."
+    },
+    {
+      "rule_id": "NB-MOD-009",
+      "title": "禁用 SCTP 协议模块",
+      "title_en": "Disable the SCTP protocol module",
+      "category": "内核模块最小化",
+      "category_en": "Kernel module minimization",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-3.4.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-3.4.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM kernel_modules WHERE name='sctp';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用未使用的内核模块 sctp：在 /etc/modprobe.d/ 中加 `install sctp /bin/true`，并 `rmmod sctp`（如已加载）。",
+      "remediation_template_en": "Disable the unused kernel module sctp: add `install sctp /bin/true` to /etc/modprobe.d/ and run `rmmod sctp` (if loaded)."
+    },
+    {
+      "rule_id": "NB-MOD-010",
+      "title": "禁用 RDS 协议模块",
+      "title_en": "Disable the RDS protocol module",
+      "category": "内核模块最小化",
+      "category_en": "Kernel module minimization",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-3.4.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-3.4.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM kernel_modules WHERE name='rds';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用未使用的内核模块 rds：在 /etc/modprobe.d/ 中加 `install rds /bin/true`，并 `rmmod rds`（如已加载）。",
+      "remediation_template_en": "Disable the unused kernel module rds: add `install rds /bin/true` to /etc/modprobe.d/ and run `rmmod rds` (if loaded)."
+    },
+    {
+      "rule_id": "NB-MOD-011",
+      "title": "禁用 TIPC 协议模块",
+      "title_en": "Disable the TIPC protocol module",
+      "category": "内核模块最小化",
+      "category_en": "Kernel module minimization",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-3.4.4"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-3.4.4"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM kernel_modules WHERE name='tipc';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用未使用的内核模块 tipc：在 /etc/modprobe.d/ 中加 `install tipc /bin/true`，并 `rmmod tipc`（如已加载）。",
+      "remediation_template_en": "Disable the unused kernel module tipc: add `install tipc /bin/true` to /etc/modprobe.d/ and run `rmmod tipc` (if loaded)."
+    },
+    {
+      "rule_id": "NB-ACC-001",
+      "title": "除 root 外不存在 UID=0 的账户",
+      "title_en": "No accounts other than root have UID 0",
+      "category": "账户与口令",
+      "category_en": "Accounts and passwords",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1 身份鉴别",
+        "CIS-Linux-6.2.9"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1 Identification and authentication",
+        "CIS-Linux-6.2.9"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT username FROM users WHERE uid=0 AND username!='root';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "非 root 的 UID=0 账户是越权风险；核实身份后删除或改 UID：`usermod -u <newuid> <user>`。",
+      "remediation_template_en": "A non-root account with UID 0 is a privilege escalation risk; verify its owner, then delete it or change its UID: `usermod -u <newuid> <user>`."
+    },
+    {
+      "rule_id": "NB-ACC-002",
+      "title": "不存在重复的 UID",
+      "title_en": "No duplicate UIDs exist",
+      "category": "账户与口令",
+      "category_en": "Accounts and passwords",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-6.2.15"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-6.2.15"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT uid, count(*) AS c FROM users GROUP BY uid HAVING c > 1;"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "重复 UID 使权限归属混乱；为多余账户分配唯一 UID。",
+      "remediation_template_en": "Duplicate UIDs blur ownership of permissions; assign a unique UID to each extra account."
+    },
+    {
+      "rule_id": "NB-ACC-003",
+      "title": "不存在重复的用户名",
+      "title_en": "No duplicate user names exist",
+      "category": "账户与口令",
+      "category_en": "Accounts and passwords",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-6.2.16"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-6.2.16"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT username, count(*) AS c FROM users GROUP BY username HAVING c > 1;"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "重复用户名会导致鉴别歧义；重命名冲突账户。",
+      "remediation_template_en": "Duplicate user names make authentication ambiguous; rename the conflicting accounts."
+    },
+    {
+      "rule_id": "NB-ACC-004",
+      "title": "不存在空口令账户",
+      "title_en": "No accounts have empty passwords",
+      "category": "账户与口令",
+      "category_en": "Accounts and passwords",
+      "platform": "linux",
+      "severity": "critical",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-6.2.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-6.2.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT username FROM shadow WHERE password_status='empty';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "error"
+      },
+      "remediation_template": "空口令账户可被直接登录；`passwd -l <user>` 锁定或设置强口令。",
+      "remediation_template_en": "Accounts with an empty password can be logged into directly; lock them with `passwd -l <user>` or set a strong password."
+    },
+    {
+      "rule_id": "NB-ACC-005",
+      "title": "系统账户（UID<1000）均为不可登录 shell",
+      "title_en": "System accounts (UID<1000) use a non-login shell",
+      "category": "账户与口令",
+      "category_en": "Accounts and passwords",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-6.2.8"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-6.2.8"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT username FROM users WHERE uid<1000 AND uid!=0 AND shell NOT IN ('/usr/sbin/nologin','/sbin/nologin','/bin/false');"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "系统账户不应可交互登录；`usermod -s /usr/sbin/nologin <user>`。",
+      "remediation_template_en": "System accounts must not allow interactive login; `usermod -s /usr/sbin/nologin <user>`."
+    },
+    {
+      "rule_id": "NB-ACC-006",
+      "title": "root 是唯一 GID=0 的属主账户",
+      "title_en": "root is the only account with primary GID 0",
+      "category": "账户与口令",
+      "category_en": "Accounts and passwords",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-6.2.11"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-6.2.11"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT username FROM users WHERE gid=0 AND username!='root';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "核实非 root 的 GID=0 账户，调整其主组。",
+      "remediation_template_en": "Verify the non-root accounts with GID 0 and change their primary group."
+    },
+    {
+      "rule_id": "NB-FIL-001",
+      "title": "/etc/passwd 权限为 0644",
+      "title_en": "/etc/passwd permissions are 0644",
+      "category": "文件权限",
+      "category_en": "File permissions",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.4 数据保密性",
+        "CIS-Linux-6.1.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.4 Data confidentiality",
+        "CIS-Linux-6.1.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT mode FROM file WHERE path='/etc/passwd';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "mode",
+        "expected": "0644",
+        "on_missing": "fail"
+      },
+      "remediation_template": "`chmod 0644 /etc/passwd`。",
+      "remediation_template_en": "`chmod 0644 /etc/passwd`."
+    },
+    {
+      "rule_id": "NB-FIL-002",
+      "title": "/etc/shadow 权限不宽于 0640",
+      "title_en": "/etc/shadow permissions are 0640 or stricter",
+      "category": "文件权限",
+      "category_en": "File permissions",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.4",
+        "CIS-Linux-6.1.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.4",
+        "CIS-Linux-6.1.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT mode FROM file WHERE path='/etc/shadow';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "mode",
+        "expected": "0640",
+        "on_missing": "fail"
+      },
+      "remediation_template": "`chmod 0640 /etc/shadow`（部分发行版为 0000）。",
+      "remediation_template_en": "`chmod 0640 /etc/shadow` (0000 on some distributions)."
+    },
+    {
+      "rule_id": "NB-FIL-003",
+      "title": "/etc/group 权限为 0644",
+      "title_en": "/etc/group permissions are 0644",
+      "category": "文件权限",
+      "category_en": "File permissions",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.4",
+        "CIS-Linux-6.1.4"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.4",
+        "CIS-Linux-6.1.4"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT mode FROM file WHERE path='/etc/group';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "mode",
+        "expected": "0644",
+        "on_missing": "fail"
+      },
+      "remediation_template": "`chmod 0644 /etc/group`。",
+      "remediation_template_en": "`chmod 0644 /etc/group`."
+    },
+    {
+      "rule_id": "NB-FIL-004",
+      "title": "/etc/gshadow 权限不宽于 0640",
+      "title_en": "/etc/gshadow permissions are 0640 or stricter",
+      "category": "文件权限",
+      "category_en": "File permissions",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.4",
+        "CIS-Linux-6.1.5"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.4",
+        "CIS-Linux-6.1.5"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT mode FROM file WHERE path='/etc/gshadow';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "mode",
+        "expected": "0640",
+        "on_missing": "fail"
+      },
+      "remediation_template": "`chmod 0640 /etc/gshadow`。",
+      "remediation_template_en": "`chmod 0640 /etc/gshadow`."
+    },
+    {
+      "rule_id": "NB-FIL-005",
+      "title": "/etc/crontab 权限为 0600",
+      "title_en": "/etc/crontab permissions are 0600",
+      "category": "文件权限",
+      "category_en": "File permissions",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.4",
+        "CIS-Linux-5.1.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.4",
+        "CIS-Linux-5.1.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT mode FROM file WHERE path='/etc/crontab';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "mode",
+        "expected": "0600",
+        "on_missing": "fail"
+      },
+      "remediation_template": "`chmod 0600 /etc/crontab`。",
+      "remediation_template_en": "`chmod 0600 /etc/crontab`."
+    },
+    {
+      "rule_id": "NB-FIL-006",
+      "title": "/etc/ssh/sshd_config 权限为 0600",
+      "title_en": "/etc/ssh/sshd_config permissions are 0600",
+      "category": "文件权限",
+      "category_en": "File permissions",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.4",
+        "CIS-Linux-5.2.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.4",
+        "CIS-Linux-5.2.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT mode FROM file WHERE path='/etc/ssh/sshd_config';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "mode",
+        "expected": "0600",
+        "on_missing": "fail"
+      },
+      "remediation_template": "`chmod 0600 /etc/ssh/sshd_config`。",
+      "remediation_template_en": "`chmod 0600 /etc/ssh/sshd_config`."
+    },
+    {
+      "rule_id": "NB-MNT-001",
+      "title": "/tmp 挂载启用 nodev 选项",
+      "title_en": "nodev option set on the /tmp mount",
+      "category": "挂载选项",
+      "category_en": "Mount options",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.2.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.2.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT path FROM mounts WHERE path='/tmp' AND flags NOT LIKE '%nodev%';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "在 /etc/fstab 中为 /tmp 增加 nodev 挂载选项后 `mount -o remount /tmp`。",
+      "remediation_template_en": "Add the nodev mount option for /tmp in /etc/fstab, then run `mount -o remount /tmp`."
+    },
+    {
+      "rule_id": "NB-MNT-002",
+      "title": "/tmp 挂载启用 nosuid 选项",
+      "title_en": "nosuid option set on the /tmp mount",
+      "category": "挂载选项",
+      "category_en": "Mount options",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.2.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.2.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT path FROM mounts WHERE path='/tmp' AND flags NOT LIKE '%nosuid%';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "在 /etc/fstab 中为 /tmp 增加 nosuid 挂载选项后 `mount -o remount /tmp`。",
+      "remediation_template_en": "Add the nosuid mount option for /tmp in /etc/fstab, then run `mount -o remount /tmp`."
+    },
+    {
+      "rule_id": "NB-MNT-003",
+      "title": "/tmp 挂载启用 noexec 选项",
+      "title_en": "noexec option set on the /tmp mount",
+      "category": "挂载选项",
+      "category_en": "Mount options",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.2.4"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.2.4"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT path FROM mounts WHERE path='/tmp' AND flags NOT LIKE '%noexec%';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "在 /etc/fstab 中为 /tmp 增加 noexec 挂载选项后 `mount -o remount /tmp`。",
+      "remediation_template_en": "Add the noexec mount option for /tmp in /etc/fstab, then run `mount -o remount /tmp`."
+    },
+    {
+      "rule_id": "NB-MNT-004",
+      "title": "/dev/shm 挂载启用 nodev 选项",
+      "title_en": "nodev option set on the /dev/shm mount",
+      "category": "挂载选项",
+      "category_en": "Mount options",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.8.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.8.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT path FROM mounts WHERE path='/dev/shm' AND flags NOT LIKE '%nodev%';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "在 /etc/fstab 中为 /dev/shm 增加 nodev 挂载选项后 `mount -o remount /dev/shm`。",
+      "remediation_template_en": "Add the nodev mount option for /dev/shm in /etc/fstab, then run `mount -o remount /dev/shm`."
+    },
+    {
+      "rule_id": "NB-MNT-005",
+      "title": "/dev/shm 挂载启用 nosuid 选项",
+      "title_en": "nosuid option set on the /dev/shm mount",
+      "category": "挂载选项",
+      "category_en": "Mount options",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.8.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.8.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT path FROM mounts WHERE path='/dev/shm' AND flags NOT LIKE '%nosuid%';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "在 /etc/fstab 中为 /dev/shm 增加 nosuid 挂载选项后 `mount -o remount /dev/shm`。",
+      "remediation_template_en": "Add the nosuid mount option for /dev/shm in /etc/fstab, then run `mount -o remount /dev/shm`."
+    },
+    {
+      "rule_id": "NB-MNT-006",
+      "title": "/dev/shm 挂载启用 noexec 选项",
+      "title_en": "noexec option set on the /dev/shm mount",
+      "category": "挂载选项",
+      "category_en": "Mount options",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.8.4"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.8.4"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT path FROM mounts WHERE path='/dev/shm' AND flags NOT LIKE '%noexec%';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "在 /etc/fstab 中为 /dev/shm 增加 noexec 挂载选项后 `mount -o remount /dev/shm`。",
+      "remediation_template_en": "Add the noexec mount option for /dev/shm in /etc/fstab, then run `mount -o remount /dev/shm`."
+    },
+    {
+      "rule_id": "NB-MNT-007",
+      "title": "/home 挂载启用 nodev 选项",
+      "title_en": "nodev option set on the /home mount",
+      "category": "挂载选项",
+      "category_en": "Mount options",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.1.6.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.1.6.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT path FROM mounts WHERE path='/home' AND flags NOT LIKE '%nodev%';"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "在 /etc/fstab 中为 /home 增加 nodev 挂载选项后 `mount -o remount /home`。",
+      "remediation_template_en": "Add the nodev mount option for /home in /etc/fstab, then run `mount -o remount /home`."
+    },
+    {
+      "rule_id": "NB-NET-001",
+      "title": "未监听 Telnet（23）",
+      "title_en": "Telnet (23) is not listening",
+      "category": "网络服务最小化",
+      "category_en": "Network service minimization",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-2.2.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-2.2.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT port FROM listening_ports WHERE port=23;"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "Telnet 明文传输；停用 telnet 服务，改用 SSH。",
+      "remediation_template_en": "Telnet transmits in cleartext; disable the telnet service and use SSH instead."
+    },
+    {
+      "rule_id": "NB-NET-002",
+      "title": "未监听 rsh/rlogin（513/514）",
+      "title_en": "rsh/rlogin (513/514) is not listening",
+      "category": "网络服务最小化",
+      "category_en": "Network service minimization",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-2.2.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-2.2.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT port FROM listening_ports WHERE port IN (512,513,514);"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "r 系服务不安全；卸载 rsh-server。",
+      "remediation_template_en": "The r-services are insecure; uninstall rsh-server."
+    },
+    {
+      "rule_id": "NB-NET-003",
+      "title": "未运行 telnet/rsh 等明文服务进程",
+      "title_en": "No cleartext service processes such as telnet/rsh are running",
+      "category": "网络服务最小化",
+      "category_en": "Network service minimization",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-2.2.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-2.2.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM processes WHERE name IN ('telnetd','in.telnetd','rshd','in.rshd','rlogind');"
+      },
+      "judge": {
+        "operator": "expect_empty",
+        "on_missing": "pass"
+      },
+      "remediation_template": "停止并卸载明文远程服务。",
+      "remediation_template_en": "Stop and uninstall cleartext remote services."
+    },
+    {
+      "rule_id": "NB-NET-004",
+      "title": "已运行时间同步服务（chrony/ntp）",
+      "title_en": "Time synchronization service is running (chrony/ntp)",
+      "category": "网络服务最小化",
+      "category_en": "Network service minimization",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.3",
+        "CIS-Linux-2.1.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.3",
+        "CIS-Linux-2.1.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM processes WHERE name IN ('chronyd','ntpd');"
+      },
+      "judge": {
+        "operator": "expect_nonempty",
+        "on_missing": "fail"
+      },
+      "remediation_template": "安装并启用 chrony：`systemctl enable --now chronyd`。",
+      "remediation_template_en": "Install and enable chrony: `systemctl enable --now chronyd`."
+    },
+    {
+      "rule_id": "NB-NET-005",
+      "title": "已运行审计守护进程 auditd",
+      "title_en": "Audit daemon auditd is running",
+      "category": "安全审计",
+      "category_en": "Security audit",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.3 安全审计",
+        "CIS-Linux-4.1.1.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.3 Security audit",
+        "CIS-Linux-4.1.1.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM processes WHERE name='auditd';"
+      },
+      "judge": {
+        "operator": "expect_nonempty",
+        "on_missing": "fail"
+      },
+      "remediation_template": "安装并启用 auditd：`systemctl enable --now auditd`。",
+      "remediation_template_en": "Install and enable auditd: `systemctl enable --now auditd`."
+    },
+    {
+      "rule_id": "NB-WIN-001",
+      "title": "限制匿名枚举 SAM 及共享",
+      "title_en": "Restrict anonymous enumeration of SAM accounts and shares",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-2.3.10.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-2.3.10.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\RestrictAnonymous';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 RestrictAnonymous=1（组策略：网络访问-不允许 SAM 帐户和共享的匿名枚举）。",
+      "remediation_template_en": "Set RestrictAnonymous=1 (Group Policy: Network access: Do not allow anonymous enumeration of SAM accounts and shares)."
+    },
+    {
+      "rule_id": "NB-WIN-002",
+      "title": "限制匿名枚举 SAM 帐户",
+      "title_en": "Restrict anonymous enumeration of SAM accounts",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-2.3.10.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-2.3.10.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\RestrictAnonymousSAM';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 RestrictAnonymousSAM=1。",
+      "remediation_template_en": "Set RestrictAnonymousSAM=1."
+    },
+    {
+      "rule_id": "NB-WIN-003",
+      "title": "限制空口令帐户仅本地登录",
+      "title_en": "Limit blank-password accounts to console logon only",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-2.3.1.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-2.3.1.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\LimitBlankPasswordUse';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 LimitBlankPasswordUse=1。",
+      "remediation_template_en": "Set LimitBlankPasswordUse=1."
+    },
+    {
+      "rule_id": "NB-WIN-004",
+      "title": "NTLM 认证级别设为仅 NTLMv2（5）",
+      "title_en": "Set NTLM authentication level to NTLMv2 only (5)",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-2.3.11.7"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-2.3.11.7"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\LmCompatibilityLevel';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "5",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 LmCompatibilityLevel=5（仅发送 NTLMv2，拒绝 LM/NTLM）。",
+      "remediation_template_en": "Set LmCompatibilityLevel=5 (send NTLMv2 only, refuse LM and NTLM)."
+    },
+    {
+      "rule_id": "NB-WIN-005",
+      "title": "登录界面不显示上次登录用户名",
+      "title_en": "Do not display the last signed-in user name at logon",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-2.3.7.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-2.3.7.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\DontDisplayLastUserName';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 DontDisplayLastUserName=1。",
+      "remediation_template_en": "Set DontDisplayLastUserName=1."
+    },
+    {
+      "rule_id": "NB-WIN-006",
+      "title": "启用用户账户控制（UAC）",
+      "title_en": "Enable User Account Control (UAC)",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-2.3.17.6"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-2.3.17.6"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\EnableLUA';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 EnableLUA=1 后重启。",
+      "remediation_template_en": "Set EnableLUA=1, then reboot."
+    },
+    {
+      "rule_id": "NB-WIN-007",
+      "title": "UAC 管理员提升需在安全桌面同意",
+      "title_en": "UAC elevation for administrators requires consent on the secure desktop",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-2.3.17.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-2.3.17.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\ConsentPromptBehaviorAdmin';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "2",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 ConsentPromptBehaviorAdmin=2。",
+      "remediation_template_en": "Set ConsentPromptBehaviorAdmin=2."
+    },
+    {
+      "rule_id": "NB-WIN-010",
+      "title": "禁用 SMBv1 服务端",
+      "title_en": "Disable the SMBv1 server",
+      "category": "网络协议加固",
+      "category_en": "Network protocol hardening",
+      "platform": "windows",
+      "severity": "critical",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10 入侵防范",
+        "CIS-Win-18.3.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10 Intrusion prevention",
+        "CIS-Win-18.3.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters\\SMB1';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 SMB1=0 并卸载 SMB1 特性（防 WannaCry 类蠕虫）。",
+      "remediation_template_en": "Set SMB1=0 and uninstall the SMB1 feature (mitigates WannaCry-style worms)."
+    },
+    {
+      "rule_id": "NB-WIN-011",
+      "title": "SMB 服务端要求安全签名",
+      "title_en": "SMB server requires security signatures",
+      "category": "网络协议加固",
+      "category_en": "Network protocol hardening",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.2 完整性",
+        "CIS-Win-2.3.9.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.2 Integrity",
+        "CIS-Win-2.3.9.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters\\RequireSecuritySignature';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 RequireSecuritySignature=1。",
+      "remediation_template_en": "Set RequireSecuritySignature=1."
+    },
+    {
+      "rule_id": "NB-WIN-012",
+      "title": "SMB 客户端要求安全签名",
+      "title_en": "SMB client requires security signatures",
+      "category": "网络协议加固",
+      "category_en": "Network protocol hardening",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.2",
+        "CIS-Win-2.3.8.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.2",
+        "CIS-Win-2.3.8.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters\\RequireSecuritySignature';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 RequireSecuritySignature=1。",
+      "remediation_template_en": "Set RequireSecuritySignature=1."
+    },
+    {
+      "rule_id": "NB-WIN-013",
+      "title": "拒绝 NetBIOS 名称释放请求",
+      "title_en": "Ignore NetBIOS name release requests",
+      "category": "网络协议加固",
+      "category_en": "Network protocol hardening",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Win-18.5.4.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Win-18.5.4.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\NoNameReleaseOnDemand';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 NoNameReleaseOnDemand=1。",
+      "remediation_template_en": "Set NoNameReleaseOnDemand=1."
+    },
+    {
+      "rule_id": "NB-WIN-020",
+      "title": "RDP 要求网络级身份验证（NLA）",
+      "title_en": "RDP requires Network Level Authentication (NLA)",
+      "category": "远程访问加固",
+      "category_en": "Remote access hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-18.9.65.3.9.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-18.9.65.3.9.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp\\UserAuthentication';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 UserAuthentication=1（组策略：要求使用网络级别身份验证的远程连接）。",
+      "remediation_template_en": "Set UserAuthentication=1 (Group Policy: Require user authentication for remote connections by using Network Level Authentication)."
+    },
+    {
+      "rule_id": "NB-WIN-021",
+      "title": "RDP 加密级别设为高",
+      "title_en": "Set RDP encryption level to High",
+      "category": "远程访问加固",
+      "category_en": "Remote access hardening",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.2",
+        "CIS-Win-18.9.65.3.9.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.2",
+        "CIS-Win-18.9.65.3.9.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\\MinEncryptionLevel';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "3",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 MinEncryptionLevel=3（高，128 位）。",
+      "remediation_template_en": "Set MinEncryptionLevel=3 (High, 128-bit)."
+    },
+    {
+      "rule_id": "NB-WIN-022",
+      "title": "RDP 连接时始终提示输入口令",
+      "title_en": "Always prompt for password on RDP connection",
+      "category": "远程访问加固",
+      "category_en": "Remote access hardening",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-18.9.65.3.9.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-18.9.65.3.9.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\\fPromptForPassword';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 fPromptForPassword=1。",
+      "remediation_template_en": "Set fPromptForPassword=1."
+    },
+    {
+      "rule_id": "NB-WIN-030",
+      "title": "禁用所有驱动器自动运行",
+      "title_en": "Disable AutoRun for all drives",
+      "category": "外设与自动运行",
+      "category_en": "Peripherals and AutoRun",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Win-18.9.8.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Win-18.9.8.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\\NoDriveTypeAutoRun';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "255",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 NoDriveTypeAutoRun=255（0xFF）。",
+      "remediation_template_en": "Set NoDriveTypeAutoRun=255 (0xFF)."
+    },
+    {
+      "rule_id": "NB-WIN-031",
+      "title": "禁止自动运行命令",
+      "title_en": "Disable AutoRun commands",
+      "category": "外设与自动运行",
+      "category_en": "Peripherals and AutoRun",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Win-18.9.8.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Win-18.9.8.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\\NoAutorun';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 NoAutorun=1。",
+      "remediation_template_en": "Set NoAutorun=1."
+    },
+    {
+      "rule_id": "NB-WIN-040",
+      "title": "强制使用高级审计策略子类别",
+      "title_en": "Force audit policy subcategory settings",
+      "category": "安全审计",
+      "category_en": "Security audit",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.3 安全审计",
+        "CIS-Win-2.3.2.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.3 Security audit",
+        "CIS-Win-2.3.2.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\SCENoApplyLegacyAuditPolicy';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 SCENoApplyLegacyAuditPolicy=1。",
+      "remediation_template_en": "Set SCENoApplyLegacyAuditPolicy=1."
+    },
+    {
+      "rule_id": "NB-WIN-041",
+      "title": "安全日志大小不小于 192MB",
+      "title_en": "Security log size is at least 192 MB",
+      "category": "安全审计",
+      "category_en": "Security audit",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.3",
+        "CIS-Win-18.9.27.2.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.3",
+        "CIS-Win-18.9.27.2.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\EventLog\\Security\\MaxSize';"
+      },
+      "judge": {
+        "operator": "gte",
+        "field": "data",
+        "expected": "196608",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 Security\\MaxSize ≥ 196608(KB)。",
+      "remediation_template_en": "Set Security\\MaxSize ≥ 196608 (KB)."
+    },
+    {
+      "rule_id": "NB-WIN-050",
+      "title": "启用域配置文件防火墙",
+      "title_en": "Enable the Domain profile firewall",
+      "category": "主机防火墙",
+      "category_en": "Host firewall",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-9.1.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-9.1.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\DomainProfile\\EnableFirewall';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "启用域配置文件 Windows 防火墙。",
+      "remediation_template_en": "Enable Windows Firewall for the Domain profile."
+    },
+    {
+      "rule_id": "NB-WIN-051",
+      "title": "启用专用配置文件防火墙",
+      "title_en": "Enable the Private profile firewall",
+      "category": "主机防火墙",
+      "category_en": "Host firewall",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-9.2.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-9.2.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\PrivateProfile\\EnableFirewall';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "启用专用配置文件 Windows 防火墙。",
+      "remediation_template_en": "Enable Windows Firewall for the Private profile."
+    },
+    {
+      "rule_id": "NB-WIN-052",
+      "title": "启用公用配置文件防火墙",
+      "title_en": "Enable the Public profile firewall",
+      "category": "主机防火墙",
+      "category_en": "Host firewall",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-9.3.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-9.3.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\PublicProfile\\EnableFirewall';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "启用公用配置文件 Windows 防火墙。",
+      "remediation_template_en": "Enable Windows Firewall for the Public profile."
+    },
+    {
+      "rule_id": "NB-WIN-060",
+      "title": "未禁用 Windows Defender 防病毒",
+      "title_en": "Windows Defender Antivirus is not disabled",
+      "category": "恶意代码防范",
+      "category_en": "Malware protection",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.9 恶意代码防范",
+        "CIS-Win-18.9.47"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.9 Malware protection",
+        "CIS-Win-18.9.47"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\DisableAntiSpyware';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "确保 DisableAntiSpyware=0（不禁用 Defender）。",
+      "remediation_template_en": "Ensure DisableAntiSpyware=0 (Defender not disabled)."
+    },
+    {
+      "rule_id": "NB-WSV-001",
+      "title": "禁用 Telnet 服务",
+      "title_en": "Disable the Telnet service",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='TlntSvr';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 TlntSvr：`sc config TlntSvr start= disabled` 并 `sc stop TlntSvr`。",
+      "remediation_template_en": "Disable the Windows service TlntSvr: `sc config TlntSvr start= disabled` and `sc stop TlntSvr`."
+    },
+    {
+      "rule_id": "NB-WSV-002",
+      "title": "禁用远程注册表服务",
+      "title_en": "Disable the Remote Registry service",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.30"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.30"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='RemoteRegistry';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 RemoteRegistry：`sc config RemoteRegistry start= disabled` 并 `sc stop RemoteRegistry`。",
+      "remediation_template_en": "Disable the Windows service RemoteRegistry: `sc config RemoteRegistry start= disabled` and `sc stop RemoteRegistry`."
+    },
+    {
+      "rule_id": "NB-WSV-003",
+      "title": "禁用 SSDP 发现服务",
+      "title_en": "Disable the SSDP Discovery service",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='SSDPSRV';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 SSDPSRV：`sc config SSDPSRV start= disabled` 并 `sc stop SSDPSRV`。",
+      "remediation_template_en": "Disable the Windows service SSDPSRV: `sc config SSDPSRV start= disabled` and `sc stop SSDPSRV`."
+    },
+    {
+      "rule_id": "NB-WSV-004",
+      "title": "禁用 UPnP 设备主机服务",
+      "title_en": "Disable the UPnP Device Host service",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='upnphost';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 upnphost：`sc config upnphost start= disabled` 并 `sc stop upnphost`。",
+      "remediation_template_en": "Disable the Windows service upnphost: `sc config upnphost start= disabled` and `sc stop upnphost`."
+    },
+    {
+      "rule_id": "NB-WSV-005",
+      "title": "禁用路由和远程访问服务",
+      "title_en": "Disable the Routing and Remote Access service",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.29"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.29"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='RemoteAccess';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 RemoteAccess：`sc config RemoteAccess start= disabled` 并 `sc stop RemoteAccess`。",
+      "remediation_template_en": "Disable the Windows service RemoteAccess: `sc config RemoteAccess start= disabled` and `sc stop RemoteAccess`."
+    },
+    {
+      "rule_id": "NB-WSV-006",
+      "title": "禁用 Internet 连接共享",
+      "title_en": "Disable Internet Connection Sharing",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='SharedAccess';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 SharedAccess：`sc config SharedAccess start= disabled` 并 `sc stop SharedAccess`。",
+      "remediation_template_en": "Disable the Windows service SharedAccess: `sc config SharedAccess start= disabled` and `sc stop SharedAccess`."
+    },
+    {
+      "rule_id": "NB-WSV-007",
+      "title": "禁用 SNMP 服务（如未使用）",
+      "title_en": "Disable the SNMP service (if unused)",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='SNMP';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 SNMP：`sc config SNMP start= disabled` 并 `sc stop SNMP`。",
+      "remediation_template_en": "Disable the Windows service SNMP: `sc config SNMP start= disabled` and `sc stop SNMP`."
+    },
+    {
+      "rule_id": "NB-WSV-008",
+      "title": "禁用 IIS 管理服务（如未使用）",
+      "title_en": "Disable the IIS Web Management Service (if unused)",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='WMSvc';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 WMSvc：`sc config WMSvc start= disabled` 并 `sc stop WMSvc`。",
+      "remediation_template_en": "Disable the Windows service WMSvc: `sc config WMSvc start= disabled` and `sc stop WMSvc`."
+    },
+    {
+      "rule_id": "NB-SSH-001",
+      "title": "SSH 禁止 root 直接登录",
+      "title_en": "SSH disallows direct root login",
+      "category": "远程访问加固",
+      "category_en": "Remote access hardening",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1 身份鉴别",
+        "CIS-Linux-5.2.8"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1 Identification and authentication",
+        "CIS-Linux-5.2.8"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT value FROM augeas WHERE node='/files/etc/ssh/sshd_config/PermitRootLogin';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "value",
+        "expected": "no",
+        "on_missing": "fail"
+      },
+      "remediation_template": "sshd_config 设 `PermitRootLogin no` 后 reload sshd。",
+      "remediation_template_en": "Set `PermitRootLogin no` in sshd_config, then reload sshd."
+    },
+    {
+      "rule_id": "NB-SSH-002",
+      "title": "SSH 禁止空口令登录",
+      "title_en": "SSH disallows empty-password login",
+      "category": "远程访问加固",
+      "category_en": "Remote access hardening",
+      "platform": "linux",
+      "severity": "critical",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-5.2.9"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-5.2.9"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT value FROM augeas WHERE node='/files/etc/ssh/sshd_config/PermitEmptyPasswords';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "value",
+        "expected": "no",
+        "on_missing": "fail"
+      },
+      "remediation_template": "sshd_config 设 `PermitEmptyPasswords no`。",
+      "remediation_template_en": "Set `PermitEmptyPasswords no` in sshd_config."
+    },
+    {
+      "rule_id": "NB-SSH-003",
+      "title": "SSH 禁用 X11 转发",
+      "title_en": "SSH X11 forwarding is disabled",
+      "category": "远程访问加固",
+      "category_en": "Remote access hardening",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-5.2.6"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-5.2.6"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT value FROM augeas WHERE node='/files/etc/ssh/sshd_config/X11Forwarding';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "value",
+        "expected": "no",
+        "on_missing": "fail"
+      },
+      "remediation_template": "sshd_config 设 `X11Forwarding no`。",
+      "remediation_template_en": "Set `X11Forwarding no` in sshd_config."
+    },
+    {
+      "rule_id": "NB-SSH-004",
+      "title": "SSH 忽略 .rhosts 文件",
+      "title_en": "SSH ignores .rhosts files",
+      "category": "远程访问加固",
+      "category_en": "Remote access hardening",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-5.2.7"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-5.2.7"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT value FROM augeas WHERE node='/files/etc/ssh/sshd_config/IgnoreRhosts';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "value",
+        "expected": "yes",
+        "on_missing": "fail"
+      },
+      "remediation_template": "sshd_config 设 `IgnoreRhosts yes`。",
+      "remediation_template_en": "Set `IgnoreRhosts yes` in sshd_config."
+    },
+    {
+      "rule_id": "NB-SSH-005",
+      "title": "SSH 禁用基于主机的认证",
+      "title_en": "SSH host-based authentication is disabled",
+      "category": "远程访问加固",
+      "category_en": "Remote access hardening",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-5.2.7"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-5.2.7"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT value FROM augeas WHERE node='/files/etc/ssh/sshd_config/HostbasedAuthentication';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "value",
+        "expected": "no",
+        "on_missing": "fail"
+      },
+      "remediation_template": "sshd_config 设 `HostbasedAuthentication no`。",
+      "remediation_template_en": "Set `HostbasedAuthentication no` in sshd_config."
+    },
+    {
+      "rule_id": "NB-SSH-006",
+      "title": "SSH 禁止用户环境变量注入",
+      "title_en": "SSH disallows user environment injection",
+      "category": "远程访问加固",
+      "category_en": "Remote access hardening",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-5.2.10"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-5.2.10"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT value FROM augeas WHERE node='/files/etc/ssh/sshd_config/PermitUserEnvironment';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "value",
+        "expected": "no",
+        "on_missing": "fail"
+      },
+      "remediation_template": "sshd_config 设 `PermitUserEnvironment no`。",
+      "remediation_template_en": "Set `PermitUserEnvironment no` in sshd_config."
+    },
+    {
+      "rule_id": "NB-SSH-007",
+      "title": "SSH 认证重试次数不超过 4",
+      "title_en": "SSH authentication retries are 4 or fewer",
+      "category": "远程访问加固",
+      "category_en": "Remote access hardening",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-5.2.5"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-5.2.5"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT value FROM augeas WHERE node='/files/etc/ssh/sshd_config/MaxAuthTries';"
+      },
+      "judge": {
+        "operator": "lte",
+        "field": "value",
+        "expected": "4",
+        "on_missing": "fail"
+      },
+      "remediation_template": "sshd_config 设 `MaxAuthTries 4`。",
+      "remediation_template_en": "Set `MaxAuthTries 4` in sshd_config."
+    },
+    {
+      "rule_id": "NB-SSH-008",
+      "title": "SSH 登录宽限时间不超过 60 秒",
+      "title_en": "SSH login grace time is 60 seconds or less",
+      "category": "远程访问加固",
+      "category_en": "Remote access hardening",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-5.2.17"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-5.2.17"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT value FROM augeas WHERE node='/files/etc/ssh/sshd_config/LoginGraceTime';"
+      },
+      "judge": {
+        "operator": "lte",
+        "field": "value",
+        "expected": "60",
+        "on_missing": "fail"
+      },
+      "remediation_template": "sshd_config 设 `LoginGraceTime 60`。",
+      "remediation_template_en": "Set `LoginGraceTime 60` in sshd_config."
+    },
+    {
+      "rule_id": "NB-PWD-001",
+      "title": "口令最长使用期限不超过 90 天",
+      "title_en": "Password maximum age is 90 days or less",
+      "category": "账户与口令",
+      "category_en": "Accounts and passwords",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-5.4.1.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-5.4.1.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT value FROM augeas WHERE node='/files/etc/login.defs/PASS_MAX_DAYS';"
+      },
+      "judge": {
+        "operator": "lte",
+        "field": "value",
+        "expected": "90",
+        "on_missing": "fail"
+      },
+      "remediation_template": "login.defs 设 `PASS_MAX_DAYS 90`。",
+      "remediation_template_en": "Set `PASS_MAX_DAYS 90` in login.defs."
+    },
+    {
+      "rule_id": "NB-PWD-002",
+      "title": "口令最短使用期限不少于 1 天",
+      "title_en": "Password minimum age is at least 1 day",
+      "category": "账户与口令",
+      "category_en": "Accounts and passwords",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-5.4.1.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-5.4.1.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT value FROM augeas WHERE node='/files/etc/login.defs/PASS_MIN_DAYS';"
+      },
+      "judge": {
+        "operator": "gte",
+        "field": "value",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "login.defs 设 `PASS_MIN_DAYS 1`。",
+      "remediation_template_en": "Set `PASS_MIN_DAYS 1` in login.defs."
+    },
+    {
+      "rule_id": "NB-PWD-003",
+      "title": "口令到期提前告警不少于 7 天",
+      "title_en": "Password expiry warning is at least 7 days",
+      "category": "账户与口令",
+      "category_en": "Accounts and passwords",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Linux-5.4.1.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Linux-5.4.1.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT value FROM augeas WHERE node='/files/etc/login.defs/PASS_WARN_AGE';"
+      },
+      "judge": {
+        "operator": "gte",
+        "field": "value",
+        "expected": "7",
+        "on_missing": "fail"
+      },
+      "remediation_template": "login.defs 设 `PASS_WARN_AGE 7`。",
+      "remediation_template_en": "Set `PASS_WARN_AGE 7` in login.defs."
+    },
+    {
+      "rule_id": "NB-KRN-019",
+      "title": "启用反向路径过滤（default）",
+      "title_en": "Enable reverse path filtering (default)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.9"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.9"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.default.rp_filter';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-020",
+      "title": "记录异常来源包（default）",
+      "title_en": "Log suspicious packets (default)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.3",
+        "CIS-Linux-3.3.6"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.3",
+        "CIS-Linux-3.3.6"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.default.log_martians';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-021",
+      "title": "禁止接受 ICMP 重定向（default 补充）",
+      "title_en": "Do not accept ICMP redirects (default, supplementary)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.4"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.4"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv4.conf.default.accept_redirects';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-022",
+      "title": "禁止接受 IPv6 ICMP 重定向（default）",
+      "title_en": "Do not accept IPv6 ICMP redirects (default)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.11"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.11"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv6.conf.default.accept_redirects';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-023",
+      "title": "禁止接受 IPv6 路由通告（default）",
+      "title_en": "Do not accept IPv6 router advertisements (default)",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.3.12"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.3.12"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='net.ipv6.conf.default.accept_ra';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-KRN-024",
+      "title": "限制内核指针地址泄露",
+      "title_en": "Restrict kernel pointer exposure",
+      "category": "内核网络参数",
+      "category_en": "Kernel network parameters",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Linux-1.5.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Linux-1.5.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT current_value FROM system_controls WHERE name='kernel.kptr_restrict';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "current_value",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "写入 /etc/sysctl.d/ 后 `sysctl --system`。",
+      "remediation_template_en": "Write the setting to /etc/sysctl.d/, then run `sysctl --system`."
+    },
+    {
+      "rule_id": "NB-FIL-007",
+      "title": "/etc/cron.d 目录权限为 0700",
+      "title_en": "/etc/cron.d directory permissions are 0700",
+      "category": "文件权限",
+      "category_en": "File permissions",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.4",
+        "CIS-Linux-5.1.7"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.4",
+        "CIS-Linux-5.1.7"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT mode FROM file WHERE path='/etc/cron.d';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "mode",
+        "expected": "0700",
+        "on_missing": "fail"
+      },
+      "remediation_template": "`chmod 0700 /etc/cron.d`。",
+      "remediation_template_en": "`chmod 0700 /etc/cron.d`."
+    },
+    {
+      "rule_id": "NB-FIL-008",
+      "title": "/etc/cron.daily 目录权限为 0700",
+      "title_en": "/etc/cron.daily directory permissions are 0700",
+      "category": "文件权限",
+      "category_en": "File permissions",
+      "platform": "linux",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.4",
+        "CIS-Linux-5.1.4"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.4",
+        "CIS-Linux-5.1.4"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT mode FROM file WHERE path='/etc/cron.daily';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "mode",
+        "expected": "0700",
+        "on_missing": "fail"
+      },
+      "remediation_template": "`chmod 0700 /etc/cron.daily`。",
+      "remediation_template_en": "`chmod 0700 /etc/cron.daily`."
+    },
+    {
+      "rule_id": "NB-FIL-009",
+      "title": "/boot/grub2/grub.cfg 权限不宽于 0600",
+      "title_en": "/boot/grub2/grub.cfg permissions are 0600 or stricter",
+      "category": "文件权限",
+      "category_en": "File permissions",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.4",
+        "CIS-Linux-1.4.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.4",
+        "CIS-Linux-1.4.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT mode FROM file WHERE path='/boot/grub2/grub.cfg';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "mode",
+        "expected": "0600",
+        "on_missing": "fail"
+      },
+      "remediation_template": "`chmod 0600 /boot/grub2/grub.cfg`（路径随发行版）。",
+      "remediation_template_en": "`chmod 0600 /boot/grub2/grub.cfg` (the path varies by distribution)."
+    },
+    {
+      "rule_id": "NB-AUD-001",
+      "title": "已部署文件完整性基线（AIDE 数据库存在）",
+      "title_en": "File integrity baseline is deployed (AIDE database exists)",
+      "category": "完整性校验",
+      "category_en": "Integrity verification",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.2 数据完整性",
+        "CIS-Linux-1.3.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.2 Data integrity",
+        "CIS-Linux-1.3.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT path FROM file WHERE path IN ('/var/lib/aide/aide.db.gz','/var/lib/aide/aide.db');"
+      },
+      "judge": {
+        "operator": "expect_nonempty",
+        "on_missing": "fail"
+      },
+      "remediation_template": "安装并初始化 AIDE：`aide --init` 后将新库置为基线库。",
+      "remediation_template_en": "Install and initialize AIDE: run `aide --init`, then promote the new database to the baseline database."
+    },
+    {
+      "rule_id": "NB-AUD-002",
+      "title": "已运行系统日志服务 rsyslog",
+      "title_en": "System logging service rsyslog is running",
+      "category": "安全审计",
+      "category_en": "Security audit",
+      "platform": "linux",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.3",
+        "CIS-Linux-4.2.1.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.3",
+        "CIS-Linux-4.2.1.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM processes WHERE name='rsyslogd';"
+      },
+      "judge": {
+        "operator": "expect_nonempty",
+        "on_missing": "fail"
+      },
+      "remediation_template": "启用 rsyslog：`systemctl enable --now rsyslog`。",
+      "remediation_template_en": "Enable rsyslog: `systemctl enable --now rsyslog`."
+    },
+    {
+      "rule_id": "NB-NET-006",
+      "title": "已运行主机防火墙（firewalld/nftables）",
+      "title_en": "Host firewall is running (firewalld/nftables)",
+      "category": "网络服务最小化",
+      "category_en": "Network service minimization",
+      "platform": "linux",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Linux-3.4.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Linux-3.4.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT name FROM processes WHERE name IN ('firewalld','nft','nftables');"
+      },
+      "judge": {
+        "operator": "expect_nonempty",
+        "on_missing": "fail"
+      },
+      "remediation_template": "启用主机防火墙：`systemctl enable --now firewalld`。",
+      "remediation_template_en": "Enable the host firewall: `systemctl enable --now firewalld`."
+    },
+    {
+      "rule_id": "NB-WIN-070",
+      "title": "禁用 IPv4 源路由",
+      "title_en": "Disable IPv4 source routing",
+      "category": "网络协议加固",
+      "category_en": "Network protocol hardening",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Win-18.5.19.2.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Win-18.5.19.2.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\DisableIPSourceRouting';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "2",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 DisableIPSourceRouting=2。",
+      "remediation_template_en": "Set DisableIPSourceRouting=2."
+    },
+    {
+      "rule_id": "NB-WIN-071",
+      "title": "禁止 ICMP 重定向覆盖 OSPF 路由",
+      "title_en": "Do not allow ICMP redirects to override OSPF routes",
+      "category": "网络协议加固",
+      "category_en": "Network protocol hardening",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Win-18.5.19.2.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Win-18.5.19.2.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\EnableICMPRedirect';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 EnableICMPRedirect=0。",
+      "remediation_template_en": "Set EnableICMPRedirect=0."
+    },
+    {
+      "rule_id": "NB-WIN-072",
+      "title": "禁止 WDigest 明文缓存凭据（防 mimikatz）",
+      "title_en": "Prevent WDigest from caching cleartext credentials (mimikatz mitigation)",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-18.3.7"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-18.3.7"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest\\UseLogonCredential';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 UseLogonCredential=0。",
+      "remediation_template_en": "Set UseLogonCredential=0."
+    },
+    {
+      "rule_id": "NB-WIN-073",
+      "title": "启用 LSASS 保护进程（RunAsPPL）",
+      "title_en": "Run LSASS as a protected process (RunAsPPL)",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-18.3.6"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-18.3.6"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\RunAsPPL';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 RunAsPPL=1 后重启。",
+      "remediation_template_en": "Set RunAsPPL=1, then reboot."
+    },
+    {
+      "rule_id": "NB-WIN-074",
+      "title": "禁止存储 LM 哈希",
+      "title_en": "Do not store LM hashes",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-2.3.11.5"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-2.3.11.5"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\NoLMHash';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 NoLMHash=1。",
+      "remediation_template_en": "Set NoLMHash=1."
+    },
+    {
+      "rule_id": "NB-WIN-075",
+      "title": "禁止向 SMB 服务器发送明文口令",
+      "title_en": "Do not send unencrypted passwords to SMB servers",
+      "category": "网络协议加固",
+      "category_en": "Network protocol hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-18.5.8.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-18.5.8.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters\\EnablePlainTextPassword';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 EnablePlainTextPassword=0。",
+      "remediation_template_en": "Set EnablePlainTextPassword=0."
+    },
+    {
+      "rule_id": "NB-WIN-076",
+      "title": "禁用自动登录",
+      "title_en": "Disable automatic logon",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-18.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-18.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\AutoAdminLogon';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 AutoAdminLogon=0 并清除明文口令。",
+      "remediation_template_en": "Set AutoAdminLogon=0 and clear the stored cleartext password."
+    },
+    {
+      "rule_id": "NB-WIN-077",
+      "title": "缓存登录凭据数不超过 4",
+      "title_en": "Cached logon credentials limited to 4",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-2.3.7.5"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-2.3.7.5"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\CachedLogonsCount';"
+      },
+      "judge": {
+        "operator": "lte",
+        "field": "data",
+        "expected": "4",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 CachedLogonsCount<=4。",
+      "remediation_template_en": "Set CachedLogonsCount<=4."
+    },
+    {
+      "rule_id": "NB-WIN-078",
+      "title": "禁止以提升权限安装 MSI",
+      "title_en": "Do not install MSI packages with elevated privileges",
+      "category": "系统加固",
+      "category_en": "System hardening",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-18.9.85.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-18.9.85.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Installer\\AlwaysInstallElevated';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 AlwaysInstallElevated=0。",
+      "remediation_template_en": "Set AlwaysInstallElevated=0."
+    },
+    {
+      "rule_id": "NB-WIN-079",
+      "title": "内置管理员启用管理审批模式",
+      "title_en": "Admin Approval Mode enabled for the built-in Administrator",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-2.3.17.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-2.3.17.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\FilterAdministratorToken';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 FilterAdministratorToken=1。",
+      "remediation_template_en": "Set FilterAdministratorToken=1."
+    },
+    {
+      "rule_id": "NB-WIN-080",
+      "title": "未禁用自动更新",
+      "title_en": "Automatic Updates is not disabled",
+      "category": "补丁管理",
+      "category_en": "Patch management",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.5 补丁管理",
+        "CIS-Win-18.9.108.2.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.5 Patch management",
+        "CIS-Win-18.9.108.2.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\\NoAutoUpdate';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 NoAutoUpdate=0。",
+      "remediation_template_en": "Set NoAutoUpdate=0."
+    },
+    {
+      "rule_id": "NB-WIN-081",
+      "title": "自动更新配置为自动下载并计划安装",
+      "title_en": "Automatic Updates set to auto download and schedule install",
+      "category": "补丁管理",
+      "category_en": "Patch management",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.5",
+        "CIS-Win-18.9.108.2.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.5",
+        "CIS-Win-18.9.108.2.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\\AUOptions';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "4",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 AUOptions=4。",
+      "remediation_template_en": "Set AUOptions=4."
+    },
+    {
+      "rule_id": "NB-WIN-082",
+      "title": "未禁用 Defender 实时监控",
+      "title_en": "Defender real-time monitoring is not disabled",
+      "category": "恶意代码防范",
+      "category_en": "Malware protection",
+      "platform": "windows",
+      "severity": "high",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.9",
+        "CIS-Win-18.9.47.9.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.9",
+        "CIS-Win-18.9.47.9.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection\\DisableRealtimeMonitoring';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "确保 DisableRealtimeMonitoring=0。",
+      "remediation_template_en": "Ensure DisableRealtimeMonitoring=0."
+    },
+    {
+      "rule_id": "NB-WIN-083",
+      "title": "启用 PowerShell 脚本块日志",
+      "title_en": "Enable PowerShell script block logging",
+      "category": "安全审计",
+      "category_en": "Security audit",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.3",
+        "CIS-Win-18.9.100.1"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.3",
+        "CIS-Win-18.9.100.1"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging\\EnableScriptBlockLogging';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 EnableScriptBlockLogging=1。",
+      "remediation_template_en": "Set EnableScriptBlockLogging=1."
+    },
+    {
+      "rule_id": "NB-WIN-084",
+      "title": "禁用 LLMNR（防投毒）",
+      "title_en": "Disable LLMNR (poisoning mitigation)",
+      "category": "网络协议加固",
+      "category_en": "Network protocol hardening",
+      "platform": "windows",
+      "severity": "medium",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.10",
+        "CIS-Win-18.5.4.2"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.10",
+        "CIS-Win-18.5.4.2"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient\\EnableMulticast';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "0",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 EnableMulticast=0。",
+      "remediation_template_en": "Set EnableMulticast=0."
+    },
+    {
+      "rule_id": "NB-WIN-085",
+      "title": "交互登录空闲锁屏不超过 900 秒",
+      "title_en": "Interactive logon inactivity lock is 900 seconds or less",
+      "category": "认证加固",
+      "category_en": "Authentication hardening",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.1",
+        "CIS-Win-2.3.7.3"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.1",
+        "CIS-Win-2.3.7.3"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\InactivityTimeoutSecs';"
+      },
+      "judge": {
+        "operator": "lte",
+        "field": "data",
+        "expected": "900",
+        "on_missing": "fail"
+      },
+      "remediation_template": "设置 InactivityTimeoutSecs<=900（且>0）。",
+      "remediation_template_en": "Set InactivityTimeoutSecs<=900 (and >0)."
+    },
+    {
+      "rule_id": "NB-WIN-086",
+      "title": "审计特权使用（备份/还原权限）",
+      "title_en": "Audit use of privileges (backup and restore)",
+      "category": "安全审计",
+      "category_en": "Security audit",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.4.3",
+        "CIS-Win-2.3.4.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.4.3",
+        "CIS-Win-2.3.4.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT data FROM registry WHERE path='HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\FullPrivilegeAuditing';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "data",
+        "expected": "1",
+        "on_missing": "fail"
+      },
+      "remediation_template": "启用完整权限审计。",
+      "remediation_template_en": "Enable auditing of all privileges."
+    },
+    {
+      "rule_id": "NB-WSV-009",
+      "title": "禁用传真服务",
+      "title_en": "Disable the Fax service",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='Fax';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 Fax：`sc config Fax start= disabled` 并 `sc stop Fax`。",
+      "remediation_template_en": "Disable the Windows service Fax: `sc config Fax start= disabled` and `sc stop Fax`."
+    },
+    {
+      "rule_id": "NB-WSV-010",
+      "title": "禁用 WMP 网络共享服务",
+      "title_en": "Disable the WMP Network Sharing Service",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='WMPNetworkSvc';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 WMPNetworkSvc：`sc config WMPNetworkSvc start= disabled` 并 `sc stop WMPNetworkSvc`。",
+      "remediation_template_en": "Disable the Windows service WMPNetworkSvc: `sc config WMPNetworkSvc start= disabled` and `sc stop WMPNetworkSvc`."
+    },
+    {
+      "rule_id": "NB-WSV-011",
+      "title": "禁用 WSL 管理服务（如未使用）",
+      "title_en": "Disable the WSL manager service (if unused)",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='LxssManager';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 LxssManager：`sc config LxssManager start= disabled` 并 `sc stop LxssManager`。",
+      "remediation_template_en": "Disable the Windows service LxssManager: `sc config LxssManager start= disabled` and `sc stop LxssManager`."
+    },
+    {
+      "rule_id": "NB-WSV-012",
+      "title": "禁用远程桌面配置服务（如未使用）",
+      "title_en": "Disable the Remote Desktop Configuration service (if unused)",
+      "category": "服务最小化",
+      "category_en": "Service minimization",
+      "platform": "windows",
+      "severity": "low",
+      "depends_on": null,
+      "standard_refs": [
+        "等保2.0-三级-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "standard_refs_en": [
+        "MLPS 2.0-Level 3-8.1.3.1",
+        "CIS-Win-5.x"
+      ],
+      "collect": {
+        "type": "osquery",
+        "query": "SELECT start_type FROM services WHERE name='SessionEnv';"
+      },
+      "judge": {
+        "operator": "equals",
+        "field": "start_type",
+        "expected": "DISABLED",
+        "on_missing": "pass"
+      },
+      "remediation_template": "禁用 Windows 服务 SessionEnv：`sc config SessionEnv start= disabled` 并 `sc stop SessionEnv`。",
+      "remediation_template_en": "Disable the Windows service SessionEnv: `sc config SessionEnv start= disabled` and `sc stop SessionEnv`."
+    }
+  ]
+}
