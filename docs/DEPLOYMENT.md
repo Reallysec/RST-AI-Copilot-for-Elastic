@@ -151,10 +151,12 @@ Elasticsearch / Kibana、大模型和 license **都在网页里配**：登录后
 
 ```bash
 curl -k https://copilot.corp.local/healthz     # → {"status":"ok"}
-curl -k https://copilot.corp.local/readyz      # 看 es_write / license / sso
+curl -k -H "X-RST-Admin-Token: <RST_ADMIN_TOKEN>" https://copilot.corp.local/readyz   # 看 es_write / sso
 ```
 
 - `/healthz` = 进程存活。
+- `/readyz` 不带令牌只返回就绪状态。`RST_ADMIN_TOKEN` 在 `.env` 里；用密码登录后在同一浏览器里
+  打开 `/readyz` 也能看到各项结果。
 - `/readyz` 的 `es_write` **必须 `ok`**;若 `denied` → ES 账号缺 `.rst_copilot_*` 权限（§8）。
 - `sso: disabled`（单用户）、`es ping`（未激活/ES 未通）在此阶段可为非就绪,属预期。
 
@@ -164,7 +166,7 @@ curl -k https://copilot.corp.local/readyz      # 看 es_write / license / sso
 
 给 `ES_USER`（或签发 `ES_API_KEY` 的账号）一个角色,至少：
 
-- 集群权限 `monitor`：连通检查（`/readyz` 的 `es`）和平台体检要用；缺了 `/readyz`
+- 集群权限 `monitor`：连通检查（`/readyz` 的 `es`）和平台体检要用；缺了它，带令牌的 `/readyz`
   报 `ping returned False`，体检各项为「未知」。
 - 客户日志索引（如 `logs-*`）：`read`、`view_index_metadata`。
 - 网关自有索引 `.rst_copilot_*`：`create_index`、`read`、`write`、`manage`
@@ -189,7 +191,7 @@ curl -k https://copilot.corp.local/readyz      # 看 es_write / license / sso
   `read`、`view_index_metadata`。这些是隐藏索引，Kibana 角色页的下拉不会自动补全，
   把模式手敲进去按 Enter 即可；不需要「包含受限索引」开关。
 
-权限不全表现：`/readyz` 的 `es_write=denied`,网关日志 `es_write_denied`。
+权限不全表现：`/readyz`（带令牌，见 §7）的 `es_write=denied`,网关日志 `es_write_denied`。
 
 HTTPS 的 ES / Kibana：私有 CA 放进 `./certs`，设 `RST_ES_CA_CERT`；Kibana 证书是另一张
 CA 签的再设 `RST_KIBANA_CA_CERT`（不设则沿用 `RST_ES_CA_CERT`，并与公共 CA 一起信任）。
@@ -450,7 +452,7 @@ RST_RBAC_VIEWER_GROUPS=auditors
 | 浏览器提示证书不安全 | 默认自签名证书（§3）：信任 Caddy 根证书或换自有证书 |
 | 登录提示口令被拒（远程登录） | `.env` 缺 `RST_ADMIN_PASSWORD_HASH`，按 §10.1 设置 |
 | HTTPS 握手失败（裸 IP，TLS internal error） | 确认 caddy 传入了 `CADDY_DEFAULT_SNI`（多地址站点须显式设为其一）;`docker restart rst-ai-copilot-for-elastic-caddy` 生效（`admin off`,reload 不可用） |
-| `/readyz` es_write=denied | ES 账号缺 `.rst_copilot_*` 建/写权限（§8） |
+| `/readyz`（带令牌，见 §7）es_write=denied | ES 账号缺 `.rst_copilot_*` 建/写权限（§8） |
 | 激活报“无法连接 license 服务器” | 出站到 `license.reallysec.com:443` 是否放通;气隙走离线激活（§9） |
 | 查询报错 / 空 | ES 连通?`RST_INDEX_WHITELIST` 是否漏了目标索引;LLM key/endpoint 是否正确 |
 | 更新后异常 | `./deploy/rst-update.sh --rollback` 回滚 |

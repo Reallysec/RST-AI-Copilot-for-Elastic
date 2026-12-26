@@ -155,7 +155,7 @@ def _admin_token() -> str:
     return os.environ.get("RST_ADMIN_TOKEN", "").strip()
 
 
-def _has_admin_token(request: Request) -> bool:
+def has_admin_token(request: Request) -> bool:
     """True when the caller presents the configured ops token.
 
     This is the machine door. Ops curl, CI and scheduled jobs authenticate with
@@ -218,7 +218,7 @@ class SharedSecretMiddleware(BaseHTTPMiddleware):
             login_enabled()
             and path not in _LOGIN_EXEMPT_PATHS
             and not session_valid(request)
-            and not _has_admin_token(request)
+            and not has_admin_token(request)
         ):
             return JSONResponse(
                 status_code=401,
@@ -285,7 +285,7 @@ def effective_role(request: Request) -> str | None:
     dormant until the session expired. The role comes from `user_db` on every
     request instead; it is a dict lookup off a cached table, not a query.
     """
-    if not sso_enabled() and _has_admin_token(request):
+    if not sso_enabled() and has_admin_token(request):
         # Ops token: machine callers (curl / CI) that cannot hold a cookie.
         # Still refused under SSO — that deployment committed to identity-based
         # auth, and a static shared token is the opposite of that.

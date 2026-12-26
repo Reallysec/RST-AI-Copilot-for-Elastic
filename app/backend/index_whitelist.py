@@ -24,6 +24,18 @@ from . import owned_indices
 logger = logging.getLogger("rst.whitelist")
 
 
+def _wild_cluster(seg: str) -> bool:
+    """`logs-*:x` 这种冒号前带通配的写法。
+
+    ES 把冒号前面当成远程集群名。通配没匹配到任何远程集群时，它不报错，而是把
+    索引列表当成空的，也就是查**全部**本地索引：自有索引和白名单外的都在内
+    （2026-12-27 在真 ES 8.12 和 9.5 上复现）。写死的集群名不存在时会报错，不受
+    影响。直接看原串里第一个冒号，不先拆日期数学：ES 8.12 也是这么切的。
+    """
+    cluster, colon, _ = seg.partition(":")
+    return bool(colon) and "*" in cluster
+
+
 class IndexWhitelist:
     def __init__(self, patterns: list[str]):
         self._patterns = [p.strip() for p in patterns if p.strip()]
@@ -40,6 +52,8 @@ class IndexWhitelist:
         if not segments:
             return False
         for seg in segments:
+            if _wild_cluster(seg):
+                return False
             # Strip ES include/exclude prefixes so `-foo`/`+foo` are checked by name.
             name = seg.lstrip("+-")
             if not any(fnmatch(name, p) for p in self._patterns):
@@ -66,6 +80,17 @@ def _date_math_pattern(seg: str) -> str:
             return "*"
         inner = reduced
     return inner
+
+
+def _can_reach(seg: str, prefix: str) -> bool:
+    """`seg`（可以带 `*`）有没有可能匹配到以 `prefix` 开头的索引名。
+
+    只看第一个 `*` 之前的固定部分：它和 `prefix` 有一个是另一个的开头，后面的
+    `*` 就能补齐剩下的。不去猜底层索引的日期和序号，所以 `.ds-*-000001`、
+    `.ds-*-2026.12*` 都算碰得到（2026-12-27 审查）。
+    """
+    head, star, _ = seg.partition("*")
+    return head.startswith(prefix) or (bool(star) and prefix.startswith(head))
 
 
 def blocked_owned(index: str) -> str | None:
@@ -96,19 +121,24 @@ def blocked_owned(index: str) -> str | None:
     for seg in segments:
         if not seg:
             continue
-        seg = _date_math_pattern(seg.lstrip("+-"))
+        if _wild_cluster(seg):
+            return seg
+        # `::data` / `::failures` 是 ES 9 的数据流选择器，不是名字的一部分。
+        seg = _date_math_pattern(seg.lstrip("+-").partition("::")[0])
         if seg == "_all":
             return seg
         # 前缀整段挡：自有索引以后加新的，也不用记得来这里登记。数据流的底层
-        # 索引叫 `.ds-<数据流名>-<日期>-<序号>`（审计开了 ILM 时就是这样），
-        # 去掉 `.ds-` 再比（2026-12-22 审计）。
-        if seg.removeprefix(".ds-").startswith(owned_indices.OWNED_PREFIX):
-            return seg
+        # 索引叫 `.ds-<数据流名>-<日期>-<序号>`（审计开了 ILM 时就是这样）。
+        # 它们是隐藏索引，ES 只让点号开头的通配匹配到，所以 `*-2026.12*` 这种
+        # 客户常用的写法不受影响。
+        if seg.startswith("."):
+            for prefix in (owned_indices.OWNED_PREFIX, f".ds-{owned_indices.OWNED_PREFIX}"):
+                if _can_reach(seg, prefix):
+                    return seg
         for name in owned:
-            # 第二个候选让 `.ds-*`、`.d*` 这类通配也撞上自有数据流的底层索引。
-            if seg == name or fnmatch(name, seg) or fnmatch(f".ds-{name}-0", seg):
+            if seg == name or fnmatch(name, seg):
                 return name
-            if seg.startswith(f".ds-{name}-"):
+            if seg.startswith(".") and _can_reach(seg, f".ds-{name}-"):
                 return name
     return None
 

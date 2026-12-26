@@ -68,7 +68,7 @@ services:
       dockerfile: Dockerfile
       args:
         BACKEND_STAGE: ${BACKEND_STAGE:-backend-plain}   # plain Python; the delivery bundle compiles it
-    image: rst-ai-copilot-for-elastic-gateway:${GATEWAY_IMAGE_TAG:-1.3.0}
+    image: rst-ai-copilot-for-elastic-gateway:${GATEWAY_IMAGE_TAG:-1.3.1}
     container_name: rst-ai-copilot-for-elastic-gateway
     environment:
       - ES_URL=http://elasticsearch:9200
@@ -78,7 +78,7 @@ services:
       - LLM_BASE_URL=${LLM_BASE_URL:-}
       - LLM_MODEL=${LLM_MODEL:-}
       # Running version: heartbeat, online-update offers and the sidebar read it.
-      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.3.0}}
+      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.3.1}}
       # ─── Auth — set BOTH in production. Unset = no API auth + localhost-only admin ───
       - RST_GATEWAY_SHARED_SECRET=${RST_GATEWAY_SHARED_SECRET:-}
       - RST_ADMIN_TOKEN=${RST_ADMIN_TOKEN:-}

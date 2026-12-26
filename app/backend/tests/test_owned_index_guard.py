@@ -117,6 +117,20 @@ def test_all_indices_spellings_are_blocked(owned, index):
     ".ds-*",
     ".d*",
     ".ds-baseline-rules-2026.12.22-000001",
+    # 通配后面带真实日期或序号（2026-12-27 审查，1.3.0 会放行）。
+    ".ds-*-000001",
+    ".ds-*-2026.12*",
+    ".ds-.rst*-000001",
+    ".ds-base*-000001",
+    ".d*-000001",
+    ".*-000001",
+    ".r*2026*",
+    "logs-*,.ds-*-000001",
+    # ES 9 的数据流选择器。
+    ".rst*::data",
+    ".ds-*-000001::data",
+    "baseline-rules::data",
+    "*::data",
 ])
 def test_data_stream_backing_indices_are_blocked(owned, index):
     assert index_whitelist.blocked_owned(index)
@@ -124,3 +138,31 @@ def test_data_stream_backing_indices_are_blocked(owned, index):
 
 def test_customer_data_stream_backing_index_allowed(owned):
     assert index_whitelist.blocked_owned(".ds-logs-system.security-default-2026.12.22-000001") is None
+
+@pytest.mark.parametrize("index", [
+    ".ds-logs-*-000001",
+    ".ds-logs-*-2026.12*",
+    ".internal.alerts-security.alerts-default-*",
+    "*-2026.12*",
+])
+def test_customer_wildcards_with_dates_still_allowed(owned, index):
+    assert index_whitelist.blocked_owned(index) is None
+
+
+_WILD_CLUSTER = [
+    "logs-*:x", "logs-*:logs-*", "*:x", "logs-*:", "logs-*::data", "-zz*:*", "logs-app,zz*:x",
+    "<logs-*>:x", "<logs-*-{now/d{yyyy.MM.dd|+12:00}}>",
+]
+
+
+@pytest.mark.parametrize("index", _WILD_CLUSTER)
+def test_wildcard_remote_cluster_is_blocked(owned, index):
+    """冒号前带通配、又没匹配到远程集群时，ES 会查全部本地索引（2026-12-27，
+    真 ES 8.12 / 9.5 上用 `logs-*:x` 读到过用户状态和通知配置）。"""
+    assert index_whitelist.blocked_owned(index)
+    assert not index_whitelist.IndexWhitelist(["logs-*", "<logs-*", "*"]).is_allowed(index)
+
+
+def test_named_remote_cluster_still_allowed(owned):
+    assert index_whitelist.blocked_owned("prod-eu:logs-*") is None
+    assert index_whitelist.IndexWhitelist(["prod-eu:logs-*"]).is_allowed("prod-eu:logs-*")

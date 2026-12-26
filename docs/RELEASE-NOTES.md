@@ -19,6 +19,30 @@ delivery archive is named after.
 
 ---
 
+## 1.3.1 — 2026-12-27
+
+### Before you upgrade
+- We recommend that every installation update: this release fixes a security problem, described below.
+- **From 1.2.29 or later:** update from Settings → Online update, or run `sudo ./deploy/rst-update.sh` on the host.
+- **From 1.2.28 or earlier:** online update refuses this release. Run the install command from the README on the host instead. Read the notes for 1.3.0 below first.
+
+### Fixes
+- **Security:** a signed-in user could read any index the gateway's Elasticsearch account can read, by using a crafted index pattern. This includes the product's own indices (other users' query history, notification settings with their webhook addresses, and the audit log) and indices left out of `RST_INDEX_WHITELIST`. All earlier versions are affected. The gateway now refuses these patterns. If people you do not fully trust have accounts, also replace the webhook addresses in your notification settings.
+- `/readyz` shows its full result, including `es_write`, when you send the `RST_ADMIN_TOKEN` value in the `X-RST-Admin-Token` header. In 1.3.0 only a browser signed in with a password could see it, so the installation check in the documentation did not work from the command line, or at all with SSO.
+
+<!-- zh -->
+
+### 升级前请注意
+- 建议所有部署都更新：这一版修复了一个安全问题，见下文。
+- **从 1.2.29 或更新的版本：** 在「设置 → 在线更新」里更新，或在宿主机上执行 `sudo ./deploy/rst-update.sh`。
+- **从 1.2.28 或更早版本：** 在线更新会拒绝这一版，请在宿主机上重新运行 README 里的安装命令。请先看下方 1.3.0 的说明。
+
+### 修复
+- **安全：** 已登录的用户可以用特殊构造的索引写法，读到网关的 Elasticsearch 账号能读的任何索引，包括产品自己的索引（其他用户的查询历史、含 webhook 地址的通知配置、审计日志），以及 `RST_INDEX_WHITELIST` 没有列入的索引。之前的所有版本都受影响。网关现在会拒绝这些写法。如果有不完全信任的人拥有账号，请同时更换通知配置里的 webhook 地址。
+- 请求头 `X-RST-Admin-Token` 带上 `RST_ADMIN_TOKEN` 的值，`/readyz` 就会返回完整结果，包括 `es_write`。1.3.0 只有用密码登录的浏览器能看到，文档里的安装检查在命令行里走不通，SSO 部署则完全看不到。
+
+---
+
 ## 1.3.0 — 2026-12-26
 
 ### Before you upgrade

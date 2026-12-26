@@ -66,6 +66,7 @@ from .auth import (
     client_ip_from_request,
     current_user,
     effective_role,
+    has_admin_token,
     is_admin,
     log_posture as log_auth_posture,
     require_admin,
@@ -1982,11 +1983,13 @@ async def readyz(request: Request):
     # case where this endpoint answers 503 and the answer still has to be usable.
     configured = {"es_configured": es_configured()}
     # 这个接口免鉴权、Caddy 也直接放行。ES 的报错原文（主机名、地址、认证错误）
-    # 和预检结果只给已登录的人看，外面只拿到状态（2026-12-22 审计）。
-    signed_in = session_auth.session_valid(request)
+    # 和预检结果只给已登录的人看，外面只拿到状态（2026-12-22 审计）。管理员令牌
+    # 也算：运维用 curl 验收装没装好，SSO 部署上也没有密码会话。这里不能认 SSO
+    # 身份头，Caddyfile.sso 把这个路径绕过了 oauth2-proxy，头是谁都能伪造的。
+    trusted = session_auth.session_valid(request) or has_admin_token(request)
 
     def _why(text: str) -> dict:
-        return {"es": text, **preflight.results()} if signed_in else {}
+        return {"es": text, **preflight.results()} if trusted else {}
 
     # Ping first so a down ES returns fast; only when ES is reachable do we
     # re-probe the es_write snapshot (self-heals it once write perms / ES recover,
