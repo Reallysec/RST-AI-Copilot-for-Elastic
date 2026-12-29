@@ -8,8 +8,9 @@ import asyncio
 import json
 import logging
 import os
+import re
+from collections.abc import Iterator
 from typing import Any
-
 
 from . import feature_unlock, llm_reasoning, output_lang
 from .es_client import get_es, es_api_error
@@ -251,9 +252,58 @@ async def _fetch_alerts(
     return alerts, (total if isinstance(total, int) else len(alerts))
 
 
+_SAMPLE_CHARS = 1500
+# Rule metadata and shipper bookkeeping: kept only if there is room after the evidence.
+_SAMPLE_LAST = re.compile(
+    r"^(kibana\.(?!alert\.(rule\.(name|description)|reason|severity|risk_score)$)|signal\.rule\.|"
+    r"agent\.|elastic_agent\.|ecs\.|data_stream\.|event\.(ingested|created|agent_id_status)$)"
+)
+
+
+def _leaves(v: Any, path: str = "") -> Iterator[tuple[str, Any]]:
+    if isinstance(v, dict) and v:
+        for k, x in v.items():
+            yield from _leaves(x, f"{path}.{k}" if path else str(k))
+    else:
+        yield path, v
+
+
+def _sample_json(doc: dict[str, Any]) -> str:
+    """The sample alert in at most _SAMPLE_CHARS, giving up long VALUES before fields.
+
+    This used to be the first 1,500 characters of the JSON. Whoever controls one
+    early field (a User-Agent, a file name) could make it long enough to push the
+    command line and the rule text out, and the alert was scored without them.
+    Now a long value loses its middle, so its two ends and every other field stay.
+    """
+    raw = json.dumps(doc, ensure_ascii=False)
+    if len(raw) <= _SAMPLE_CHARS:
+        return raw
+    leaves = sorted(_leaves(doc), key=lambda kv: bool(_SAMPLE_LAST.match(kv[0])))
+    out: dict[str, Any] = {}
+    for cap in (600, 300, 150, 80):
+        out = {}
+        for k, v in leaves:
+            text = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+            if len(text) > cap:
+                v = f"{text[:cap * 2 // 3]}…[{len(text) - cap} chars omitted]…{text[-(cap // 3):]}"
+            out[k] = v
+        if len(json.dumps(out, ensure_ascii=False)) <= _SAMPLE_CHARS:
+            return json.dumps(out, ensure_ascii=False)
+    kept: dict[str, Any] = {}
+    used = 40  # braces and the note below
+    for k, v in out.items():
+        n = len(json.dumps({k: v}, ensure_ascii=False))
+        if used + n <= _SAMPLE_CHARS:
+            kept[k] = v
+            used += n
+    kept["_fields_omitted"] = len(out) - len(kept)
+    return json.dumps(kept, ensure_ascii=False)
+
+
 def _cluster_to_llm_payload(cluster: dict[str, Any]) -> dict[str, Any]:
     masked = mask_doc(cluster.get("_latest_src") or {})
-    sample_json = json.dumps(masked, ensure_ascii=False)[:1500]
+    sample_json = _sample_json(masked)
     others = sorted(s for s in cluster["_subjects"] if s != cluster["subject_value"])[:3]
     subject = mask_doc({
         "subject_field": cluster["subject_field"],

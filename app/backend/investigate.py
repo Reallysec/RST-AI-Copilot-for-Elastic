@@ -15,7 +15,7 @@ from .enrich.prompt_context import asset_context_block
 from .es_client import get_es
 from .field_masking import mask_doc
 from .llm import parse_json
-from . import llm_reasoning, output_lang
+from . import index_whitelist, llm_reasoning, output_lang
 from .llm_router import get_router
 from .prompts import investigate_system_prompt, build_investigate_prompt
 from .rag import augment_prompt_meta
@@ -155,7 +155,7 @@ def _degraded_result(context_count: int) -> dict[str, Any]:
     return result
 
 
-def _subject_clause(field: str, value: str) -> dict[str, Any]:
+def _subject_clause(field: str, value: str | list[str]) -> dict[str, Any]:
     """Exact match on the alert subject, whichever way the field is mapped.
 
     Dynamic mapping makes `text` + `.keyword`; ECS data streams map `keyword` or
@@ -165,50 +165,108 @@ def _subject_clause(field: str, value: str) -> dict[str, Any]:
     only where the subfield is absent, so a `text` field is not matched by word.
     """
     kw = f"{field}.keyword"
+    values = value if isinstance(value, list) else [value]
     return {"bool": {"minimum_should_match": 1, "should": [
-        {"term": {kw: value}},
-        {"bool": {"filter": [{"term": {field: value}}],
+        {"terms": {kw: values}},
+        {"bool": {"filter": [{"terms": {field: values}}],
                   "must_not": [{"exists": {"field": kw}}]}},
     ]}}
+
+
+def _subject(alert_src: dict[str, Any]) -> tuple[str, list[str]] | None:
+    """The entity to look up, as (field, values). An object (`host: {...}`) is not a value."""
+    for field in _SUBJECT_FIELDS:
+        v = _get_nested(alert_src, field)
+        values = [str(x) for x in (v if isinstance(v, list) else [v])
+                  if x is not None and not isinstance(x, (dict, list)) and str(x).strip()]
+        if values:
+            return field, values
+    return None
+
+
+_ALERT_INDEX = re.compile(r"^(\.internal)?\.(alerts|siem-signals)-")
+_BACKING_INDEX = re.compile(r"^\.ds-(.+)-\d{4}\.\d{2}\.\d{2}-\d{6,}$")
+
+
+def _source_indices(alert_src: dict[str, Any], index: str) -> list[str]:
+    """Where the events behind an Elastic Security alert live; [] when `index` is
+    already a log index or the alert does not say.
+
+    The UI sends the index the ALERT came from. Searching only there finds other
+    alerts, never the logs. The alert names its rule's index patterns and the
+    index of the event that fired it. Both come from the document, which a caller
+    can write, so each one passes the same gate as an index in a request.
+    """
+    if not any(_ALERT_INDEX.match(i.strip()) for i in index.split(",")):
+        return []
+    found: list[str] = []
+    for path in ("kibana.alert.rule.parameters.index", "kibana.alert.rule.indices", "signal.rule.index"):
+        v = _get_nested(alert_src, path)
+        found += v if isinstance(v, list) else [v]
+    for path in ("kibana.alert.ancestors", "signal.ancestors"):
+        v = _get_nested(alert_src, path)
+        found += [a.get("index") for a in (v if isinstance(v, list) else [v]) if isinstance(a, dict)]
+    wl = index_whitelist.get()
+    out: list[str] = []
+    for name in found:
+        # "-pattern" only narrows a wildcard in the same list; a comma would hide a second name.
+        if not isinstance(name, str) or not name.strip() or name.startswith("-") or "," in name:
+            continue
+        name = name.strip()
+        m = _BACKING_INDEX.match(name)
+        name = m.group(1) if m else name
+        if name in out or _ALERT_INDEX.match(name):
+            continue
+        if index_whitelist.blocked_owned(name) or not wl.is_allowed(name):
+            continue
+        out.append(name)
+    return out[:20]
+
+
+async def related_hits(
+    alert_src: dict[str, Any], index: str, window_minutes: int, size: int
+) -> list[dict[str, Any]]:
+    """Raw ES hits around the alert's subject and time, newest first. Best-effort.
+
+    For an alert from an alerts index the logs behind it are searched first, and
+    the alerts index itself only when they give nothing.
+    """
+    subject = _subject(alert_src)
+    if subject is None:
+        return []
+    body = {
+        "query": {"bool": {"filter": [
+            {"range": {"@timestamp": _time_bounds(alert_src, window_minutes)}},
+            _subject_clause(*subject),
+        ]}},
+        "size": size,
+        "sort": [{"@timestamp": "desc"}],
+    }
+    sources = _source_indices(alert_src, index)
+    for target in ([",".join(sources)] if sources else []) + [index]:
+        try:
+            # A rule often lists patterns this cluster has no index for.
+            opts = {} if target == index else {"ignore_unavailable": True}
+            resp = await get_es().search(index=target, body=body, **opts)
+        except Exception as e:
+            logger.warning("context query failed for %s in %s: %s", subject[0], target, e)
+            continue
+        hits = (resp.body.get("hits") or {}).get("hits") or []
+        if hits:
+            return hits
+    return []
 
 
 async def _gather_context(
     alert_src: dict[str, Any], index: str, window_minutes: int, top_n: int = 12
 ) -> list[dict[str, Any]]:
     """Pull related logs around the alert subject + time. Best-effort; tolerant of failures."""
-    subject_field, subject_value = None, None
-    for field in _SUBJECT_FIELDS:
-        v = _get_nested(alert_src, field)
-        if v is not None and str(v).strip():
-            subject_field = field
-            subject_value = str(v)
-            break
-
-    if not subject_field:
-        return []
-
-    es = get_es()
-    time_filter = {"range": {"@timestamp": _time_bounds(alert_src, window_minutes)}}
-
-    try:
-        resp = await es.search(
-            index=index,
-            body={
-                "query": {"bool": {"filter": [
-                    time_filter, _subject_clause(subject_field, subject_value),
-                ]}},
-                "size": top_n,
-                "sort": [{"@timestamp": "desc"}],
-            },
-        )
-    except Exception as e:
-        logger.warning("context query failed for %s: %s", subject_field, e)
-        return []
-    hits = (resp.body.get("hits") or {}).get("hits") or []
+    hits = await related_hits(alert_src, index, window_minutes, top_n)
     return [{"_id": h.get("_id"), "_source": h.get("_source", {})} for h in hits]
 
 
-_TS_FIELDS = ["@timestamp", "timestamp", "event.created", "event.ingested", "time"]
+# An Elastic Security alert's own @timestamp is when the rule ran; the event is older.
+_TS_FIELDS = ["kibana.alert.original_time", "signal.original_time", "@timestamp", "timestamp", "event.created", "event.ingested", "time"]
 
 
 def _time_bounds(alert_src: dict[str, Any], window_minutes: int) -> dict[str, str]:
@@ -237,13 +295,21 @@ def _time_bounds(alert_src: dict[str, Any], window_minutes: int) -> dict[str, st
     return {"gte": f"now-{window_minutes}m"}
 
 
-def _get_nested(obj: dict[str, Any], path: str) -> Any:
-    cur: Any = obj
-    for p in path.split("."):
-        if not isinstance(cur, dict):
-            return None
-        cur = cur.get(p)
-    return cur
+def _get_nested(obj: Any, path: str) -> Any:
+    """Value at a dotted path. Any part of it may be ONE key: Kibana writes
+    "kibana.alert.rule.name" flat, some shippers write "user.name" flat."""
+    if not isinstance(obj, dict):
+        return None
+    if obj.get(path) is not None:
+        return obj[path]
+    parts = path.split(".")
+    for i in range(1, len(parts)):
+        head = ".".join(parts[:i])
+        if head in obj:
+            v = _get_nested(obj[head], ".".join(parts[i:]))
+            if v is not None:
+                return v
+    return None
 
 
 # 时间线里的 time 会被 ES 当日期字段。模型有时写的是一个区间
@@ -419,6 +485,8 @@ def _normalize(payload: dict[str, Any], context_count: int) -> dict[str, Any]:
 
     ra = payload.get("recommended_actions")
     if isinstance(ra, list):
+        # Some models wrap the list once more: [["a", "b"]] was shown as one item, brackets and all.
+        ra = [y for x in ra for y in (x if isinstance(x, list) else [x])]
         out["recommended_actions"] = [
             _clip(_localize_utc(str(x)), 300) for x in ra[:6] if x is not None and str(x).strip()
         ]

@@ -35,7 +35,8 @@ import {
 } from '@/components/ui/alert-dialog'
 import { newlyEscalated } from '@/components/triage/triageActions'
 import { downloadCsv, escapeCell } from '@/lib/csv'
-import { expandPath, takeHandoff } from '@/lib/handoff'
+import { originalAlert } from '@/lib/clusterAlert'
+import { takeHandoff } from '@/lib/handoff'
 import { getStatusLocal, loadStatuses, probeSync, saveStatus, statusLabel, STATUS_ORDER, type TriageStatus } from '@/lib/triageStatus'
 import { useT, uiLocale } from '@/lib/i18n'
 import { commonCopy } from '@/locales/common'
@@ -136,6 +137,7 @@ export function TriagePage() {
   const [investigateAlert, setInvestigateAlert] = useState<Record<string, unknown> | null>(null)
   const [investigateCluster, setInvestigateCluster] = useState<Cluster | null>(null)
   const [investigateIndex, setInvestigateIndex] = useState('.alerts-security.alerts-default')
+  const investigateSeq = useRef(0)
 
   // Team-shared cluster disposition (Wave 2 #6) — loaded from the server.
   const [statuses, setStatuses] = useState<Record<string, TriageStatus>>({})
@@ -185,10 +187,14 @@ export function TriagePage() {
     return DEFAULT_ALERT_INDEX
   }
 
-  function openInvestigate(c: Cluster) {
-    setInvestigateIndex(indexForCluster(c))
-    setInvestigateAlert(clusterToAlert(c))
+  async function openInvestigate(c: Cluster) {
+    const idx = indexForCluster(c)
+    setInvestigateIndex(idx)
     setInvestigateCluster(c)
+    const seq = ++investigateSeq.current
+    const doc = await originalAlert(c, idx, pastedAlerts)
+    // A second click while the first was loading: only the last one opens.
+    if (seq === investigateSeq.current) setInvestigateAlert(doc)
   }
 
   /* The ONE place a cluster's disposition changes. Lifted out of the card's
@@ -844,17 +850,6 @@ function LoadingSkeleton() {
       ))}
     </div>
   )
-}
-
-/** Synthesise an alert doc from a cluster summary so an investigation can
- * gather ES context around the subject. Shared by the card + compare tray. */
-function clusterToAlert(c: Cluster): Record<string, unknown> {
-  return {
-    ...expandPath(c.subject_field, c.subject_value),
-    rule: { id: c.rule_id, name: c.attack_intent },
-    'kibana.alert.rule.name': c.attack_intent,
-    event: { action: c.attack_intent },
-  }
 }
 
 function CompareTray({

@@ -68,7 +68,7 @@ async def test_investigate_no_block_when_none(monkeypatch):
     monkeypatch.setattr(investigate, "_gather_context", _async_empty)
 
     await investigate.investigate_alert({"host.name": "win-db01"}, "logs-*")
-    assert "资产语境" not in captured["messages"][1]["content"]
+    assert "资产语境:" not in captured["messages"][1]["content"]
 
 
 async def _async_identity(prompt, top_k=5):

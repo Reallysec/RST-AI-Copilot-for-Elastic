@@ -159,7 +159,7 @@ services:
 
   gateway:
     # No build: — the delivery bundle carries prebuilt images and no Dockerfile.
-    image: rst-ai-copilot-for-elastic-gateway:${GATEWAY_IMAGE_TAG:-1.3.2}
+    image: rst-ai-copilot-for-elastic-gateway:${GATEWAY_IMAGE_TAG:-1.3.3}
     container_name: rst-ai-copilot-for-elastic-sso-gateway
     environment:
       # ES/Kibana — form A (default) reads ES_URL / KIBANA_URL from .env;
@@ -172,7 +172,7 @@ services:
       - LLM_BASE_URL=${LLM_BASE_URL:-}
       - LLM_MODEL=${LLM_MODEL:-}
       # Running version: heartbeat, online-update offers and the sidebar read it.
-      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.3.2}}
+      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.3.3}}
       # Shared secret — injected upstream by Caddy; oauth2-proxy passes it through.
       - RST_GATEWAY_SHARED_SECRET=${RST_GATEWAY_SHARED_SECRET:-}
       - RST_ADMIN_TOKEN=${RST_ADMIN_TOKEN:-}

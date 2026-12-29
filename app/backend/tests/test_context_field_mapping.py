@@ -97,3 +97,25 @@ SUBJECTS = [{"user": {"name": "backup"}}, {"source": {"ip": "198.51.100.7"}}]
 async def test_related_logs_are_found(indices, subject, suffix, expected):
     rows = await investigate._gather_context({"@timestamp": NOW, **subject}, indices + suffix, 30)
     assert [r["_id"] for r in rows] == ["hit"] * expected
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("alert", [
+    {"user.name": "backup"},                                # flat key
+    {"user": {"name": ["backup", "nobody"]}},               # several values
+    {"host": {"ip": ["10.0.0.1"]}, "user": {"name": "backup"}},
+], ids=["flat", "list", "host-object"])
+async def test_subject_shapes(indices, alert):
+    rows = await investigate._gather_context({"@timestamp": NOW, **alert}, f"{indices}-*", 30)
+    assert [r["_id"] for r in rows] == ["hit", "hit"]
+
+
+@pytest.mark.anyio
+async def test_a_security_alert_leads_to_the_logs_behind_it(indices):
+    """The UI sends the alerts index. The rule ran a day after the event."""
+    alert = {
+        "@timestamp": "2020-01-02T00:00:00Z", "kibana.alert.original_time": NOW, "user": {"name": "backup"},
+        "kibana.alert.rule.parameters": {"index": [f"{indices}-*", "no-such-index-*", "-*excluded*"]},
+    }
+    rows = await investigate._gather_context(alert, ".alerts-security.alerts-default", 30)
+    assert [r["_id"] for r in rows] == ["hit", "hit"]

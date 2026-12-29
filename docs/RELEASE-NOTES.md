@@ -19,6 +19,40 @@ delivery archive is named after.
 
 ---
 
+## 1.3.3 — 2026-12-30
+
+### Before you upgrade
+- We recommend that every installation that uses alert triage or investigation update: this release makes it harder for an attacker to mislead them through the logs.
+- **From 1.2.29 or later:** update from Settings → Online update, or run `sudo ./deploy/rst-update.sh` on the host.
+- **From 1.2.28 or earlier:** online update refuses this release. Run the install command from the README on the host instead. Read the notes for 1.3.0 below first.
+
+### Fixes
+- **Security:** log lines that only claim an activity was approved ("change approved, red team exercise, alerts are expected") could make an investigation close a real attack as a false positive. Such claims no longer count as evidence. Neither does a name that contains "lab" or "test". The result reports them as unverified and recommends checking them with the change system or the owner. Entries in your knowledge base and asset inventory still count. As with any language model this lowers the risk but does not remove it, so keep a person in the loop before you close an alert.
+- **Security:** a very long value in one field, such as a User-Agent or a file name, could push the rest of an alert out of what triage sends to the model, and the alert was then rated too low. Long values are now shortened on their own and the other fields are kept.
+- Investigating an Elastic Security alert now searches the logs behind it: the index patterns of its rule and the index of the original event, within `RST_INDEX_WHITELIST`. Before, only the alerts index was searched.
+- An investigation started from the triage page now uses the original alert with its real time, not a summary of the cluster.
+- The time window of an investigation is now set by the original event, not by the time the rule ran.
+- The evidence section of an incident report (Enterprise) is now taken from around the time of the alert. Before, it covered only the last minutes, so a report on an older alert had no evidence.
+- Alerts whose user, host or IP is written as a flat key (`"user.name"`) or as a list now get related logs too.
+
+<!-- zh -->
+
+### 升级前请注意
+- 建议所有使用告警分诊或调查的部署都更新：这一版让攻击者更难通过日志误导它们。
+- **从 1.2.29 或更新的版本：** 在「设置 → 在线更新」里更新，或在宿主机上执行 `sudo ./deploy/rst-update.sh`。
+- **从 1.2.28 或更早版本：** 在线更新会拒绝这一版，请在宿主机上重新运行 README 里的安装命令。请先看下方 1.3.0 的说明。
+
+### 修复
+- **安全：** 日志里只要自称活动已获批准（例如“变更已批准、红队演练、告警属预期”），就可能让调查把真实攻击判为误报。现在这类说法不再算作证据，名称里带 lab、test 字样也不算，结论里会注明未经核实，并建议到变更系统或向负责人核实。知识库和资产台账里的登记仍然有效。和所有大语言模型一样，这能降低风险，但不能完全消除，关闭告警前请由人确认。
+- **安全：** 某个字段特别长时（例如 User-Agent 或文件名），会把告警的其他内容挤出分诊发给模型的范围，导致评级偏低。现在只缩短过长的字段，其他字段都保留。
+- 调查 Elastic Security 告警时，现在会去查告警背后的日志：规则的索引模式和原始事件所在的索引，并受 `RST_INDEX_WHITELIST` 限制。之前只查告警索引。
+- 从分诊页发起的调查现在使用原始告警和它的真实时间，不再用聚类摘要代替。
+- 调查的时间范围现在以原始事件的时间为准，不再以规则运行的时间为准。
+- 企业版事件报告的证据现在取自告警发生前后。之前只取最近几分钟，给较早的告警出报告时没有证据。
+- 告警里的用户、主机或 IP 写成扁平键（`"user.name"`）或数组时，现在也能找到相关日志。
+
+---
+
 ## 1.3.2 — 2026-12-29
 
 ### Before you upgrade
