@@ -19,6 +19,36 @@ delivery archive is named after.
 
 ---
 
+## 1.3.2 — 2026-12-29
+
+### Before you upgrade
+- **From 1.2.29 or later:** update from Settings → Online update, or run `sudo ./deploy/rst-update.sh` on the host.
+- **From 1.2.28 or earlier:** online update refuses this release. Run the install command from the README on the host instead. Read the notes for 1.3.0 below first.
+
+### Improvements
+- Build tools are no longer part of the gateway image.
+
+### Fixes
+- Alert investigation now finds the related logs in indices that use the standard Elastic (ECS) field mappings, such as the `logs-*-*` data streams. Before, the lookup returned nothing there and showed no error, so the conclusion rested on the alert alone. The first evidence of an autonomous investigation and the evidence section of an incident report (both Enterprise) had the same problem. If an earlier investigation reported no related logs, run it again.
+- If activating another license fails, the license already installed now stays in place, and the message gives the actual reason.
+- After an update, the update history no longer repeats the "Before you upgrade" steps.
+
+<!-- zh -->
+
+### 升级前请注意
+- **从 1.2.29 或更新的版本：** 在「设置 → 在线更新」里更新，或在宿主机上执行 `sudo ./deploy/rst-update.sh`。
+- **从 1.2.28 或更早版本：** 在线更新会拒绝这一版，请在宿主机上重新运行 README 里的安装命令。请先看下方 1.3.0 的说明。
+
+### 改进
+- 网关镜像里不再包含编译工具。
+
+### 修复
+- 告警调查现在能在采用 Elastic 标准（ECS）字段映射的索引里找到相关日志，例如 `logs-*-*` 数据流。之前在这类索引里查不到任何日志，也不报错，结论只依据告警本身。企业版自主调查的初始证据、事件报告的证据部分也有同样的问题。如果以前的调查显示没有相关日志，请重新调查一次。
+- 激活另一个许可证失败时，会保留原来已安装的许可证，并提示真正的失败原因。
+- 更新完成后，更新历史里不再重复显示「升级前请注意」。
+
+---
+
 ## 1.3.1 — 2026-12-27
 
 ### Before you upgrade

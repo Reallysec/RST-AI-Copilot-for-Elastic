@@ -6,7 +6,9 @@
 #                         into native .so extensions
 #   3. backend-plain    — plaintext backend passthrough (open source and debug builds)
 #   4. backend-selected — alias that resolves to (2) or (3) via BACKEND_STAGE
-#   5. base             — assemble the FastAPI gateway, bundle the built UI
+#   5. deps             — pip-install the locked runtime dependencies (the build
+#                         toolchain stays in this stage)
+#   6. base             — assemble the FastAPI gateway, bundle the built UI
 #
 # By default the Enterprise modules (app/backend/ee/, licensing included) and the
 # core modules that load them ship as compiled .so binaries. See
@@ -78,7 +80,28 @@ COPY app/backend /build/backend
 # lets the `base` stage COPY from a fixed name regardless of BACKEND_STAGE.
 FROM ${BACKEND_STAGE} AS backend-selected
 
-# ─── Stage 5: Python FastAPI gateway ────────────────────────────────────────
+# ─── Stage 5: install the Python dependencies → /install ────────────────────
+# The compiler and the -dev headers are only needed while pip builds; they stay
+# in this stage. Same Python minor version as `base`, for the same ABI reason
+# as the compiler stage.
+FROM python:3.13-slim AS deps
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# Build deps for cryptography (RSA-PSS verifier needs cffi / openssl).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+        build-essential libffi-dev libssl-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+# 装的是锁文件，不是 requirements.txt —— 同一个 tag 在不同日期 build 必须得到
+# 同一棵依赖树（理由见 app/requirements.lock.txt 开头）。
+COPY app/requirements.txt app/requirements.lock.txt /app/
+RUN pip install -r /app/requirements.lock.txt --prefix=/install
+
+# ─── Stage 6: Python FastAPI gateway ────────────────────────────────────────
 FROM python:3.13-slim AS base
 
 ENV PYTHONUNBUFFERED=1 \
@@ -88,16 +111,16 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-# Build deps for cryptography (RSA-PSS verifier needs cffi / openssl).
+# curl is for the HEALTHCHECK below and for `docker exec` in the deploy scripts.
+# The shared libraries the wheels load (libffi, libssl) are in the base image.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends \
-        build-essential libffi-dev libssl-dev curl \
+ && apt-get install -y --no-install-recommends curl \
  && rm -rf /var/lib/apt/lists/*
 
-# 装的是锁文件，不是 requirements.txt —— 同一个 tag 在不同日期 build 必须得到
-# 同一棵依赖树（理由见 app/requirements.lock.txt 开头）。
+# Dependencies from the deps stage, into the interpreter's own prefix: the same
+# site-packages and /usr/local/bin scripts a plain `pip install` gives.
 COPY app/requirements.txt app/requirements.lock.txt /app/
-RUN pip install -r /app/requirements.lock.txt
+COPY --from=deps /install /usr/local
 
 # Backend — compiled by default, or plaintext (backend-plain)
 # when built with --build-arg BACKEND_STAGE=backend-plain.

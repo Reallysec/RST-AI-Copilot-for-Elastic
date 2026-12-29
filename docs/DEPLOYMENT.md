@@ -382,7 +382,7 @@ docker compose -f docker-compose.prod.yml up -d userdb gateway caddy
 `docker-compose.sso.yml`（Caddy → oauth2-proxy → 网关，OIDC 对接客户的 IdP）。在客户 IdP
 注册一个 OIDC client，回调 URI 填 `https://<地址>/oauth2/callback`，`.env` 里设
 `OIDC_ISSUER_URL`、`OIDC_CLIENT_ID`、`OIDC_CLIENT_SECRET`、`OAUTH2_PROXY_REDIRECT_URL`、
-`OAUTH2_PROXY_COOKIE_SECRET`（`openssl rand -base64 32`）、`OAUTH2_PROXY_COOKIE_SECURE=true`、
+`OAUTH2_PROXY_COOKIE_SECRET`（`openssl rand -base64 32 | tr '+/' '-_'`）、`OAUTH2_PROXY_COOKIE_SECURE=true`、
 `OAUTH2_PROXY_REVERSE_PROXY=true`、`OAUTH2_PROXY_SKIP_OIDC_DISCOVERY=false`，然后 `docker compose -f docker-compose.sso.yml up -d`。之后重跑 `deploy.sh` 看到 `.env` 里有 `OIDC_ISSUER_URL` 会沿用 SSO 的 compose 文件。
 账号由 IdP 管，`RST_USER_DB_URL` 不起作用。
 

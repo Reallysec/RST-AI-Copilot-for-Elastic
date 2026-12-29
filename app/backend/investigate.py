@@ -155,6 +155,23 @@ def _degraded_result(context_count: int) -> dict[str, Any]:
     return result
 
 
+def _subject_clause(field: str, value: str) -> dict[str, Any]:
+    """Exact match on the alert subject, whichever way the field is mapped.
+
+    Dynamic mapping makes `text` + `.keyword`; ECS data streams map `keyword` or
+    `ip` directly, with no subfield. Elasticsearch answers a term on a missing
+    field with 0 hits, not an error, so both must be asked in one query — which
+    also covers a pattern that spans both kinds of index. The bare field counts
+    only where the subfield is absent, so a `text` field is not matched by word.
+    """
+    kw = f"{field}.keyword"
+    return {"bool": {"minimum_should_match": 1, "should": [
+        {"term": {kw: value}},
+        {"bool": {"filter": [{"term": {field: value}}],
+                  "must_not": [{"exists": {"field": kw}}]}},
+    ]}}
+
+
 async def _gather_context(
     alert_src: dict[str, Any], index: str, window_minutes: int, top_n: int = 12
 ) -> list[dict[str, Any]]:
@@ -173,32 +190,22 @@ async def _gather_context(
     es = get_es()
     time_filter = {"range": {"@timestamp": _time_bounds(alert_src, window_minutes)}}
 
-    for fld_variant in (f"{subject_field}.keyword", subject_field):
-        try:
-            resp = await es.search(
-                index=index,
-                body={
-                    "query": {
-                        "bool": {
-                            "filter": [
-                                time_filter,
-                                {"term": {fld_variant: subject_value}},
-                            ]
-                        }
-                    },
-                    "size": top_n,
-                    "sort": [{"@timestamp": "desc"}],
-                },
-            )
-            hits = (resp.body.get("hits") or {}).get("hits") or []
-            return [
-                {"_id": h.get("_id"), "_source": h.get("_source", {})}
-                for h in hits
-            ]
-        except Exception as e:
-            logger.debug(f"context query failed for {fld_variant}: {e}")
-            continue
-    return []
+    try:
+        resp = await es.search(
+            index=index,
+            body={
+                "query": {"bool": {"filter": [
+                    time_filter, _subject_clause(subject_field, subject_value),
+                ]}},
+                "size": top_n,
+                "sort": [{"@timestamp": "desc"}],
+            },
+        )
+    except Exception as e:
+        logger.warning("context query failed for %s: %s", subject_field, e)
+        return []
+    hits = (resp.body.get("hits") or {}).get("hits") or []
+    return [{"_id": h.get("_id"), "_source": h.get("_source", {})} for h in hits]
 
 
 _TS_FIELDS = ["@timestamp", "timestamp", "event.created", "event.ingested", "time"]
