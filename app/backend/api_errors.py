@@ -67,6 +67,7 @@ MESSAGES: dict[str, str] = {
     "current_password_wrong": "当前密码不正确。",
     "password_too_short": "新密码至少 8 位。",
     "password_min_length": "密码至少 8 位。",
+    "password_is_default": "不能使用出厂密码：用它从其他机器登录会被拒绝。请换一个密码。",
     "password_in_env_only": (
         "该部署未配置用户数据库，密码在 RST_ADMIN_PASSWORD_HASH 中。"
         "请用 `python -m backend.session_auth '<新密码>'` 生成哈希后修改 .env 并重启。"

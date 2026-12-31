@@ -2148,6 +2148,8 @@ async def auth_change_password(req: PasswordChangeRequest, request: Request):
         raise ApiError("current_password_wrong", 401)
     if len(req.new_password) < 8:
         raise ApiError("password_too_short")
+    if session_auth.is_refused_default(req.new_password):
+        raise ApiError("password_is_default")
 
     new_hash = await asyncio.to_thread(session_auth.hash_password, req.new_password)
     if user_db.enabled():
@@ -2197,6 +2199,8 @@ async def users_create(req: UserCreateRequest, request: Request):
     require_admin(request)
     if len(req.password) < 8:
         raise ApiError("password_min_length")
+    if session_auth.is_refused_default(req.password):
+        raise ApiError("password_is_default")
     password_hash = session_auth.hash_password(req.password)
     try:
         await asyncio.to_thread(user_db.create_user, req.username, password_hash, req.role)
@@ -2229,6 +2233,8 @@ async def users_update(username: str, req: UserUpdateRequest, request: Request):
         raise ApiError("cannot_demote_self")
     if req.password is not None and len(req.password) < 8:
         raise ApiError("password_min_length")
+    if req.password is not None and session_auth.is_refused_default(req.password):
+        raise ApiError("password_is_default")
     password_hash = session_auth.hash_password(req.password) if req.password is not None else None
     try:
         await asyncio.to_thread(
@@ -2365,20 +2371,23 @@ async def embedding_config():
 
 
 def _effective_form(body) -> tuple[str, str, str]:
-    """Resolve (model, base_url, api_key) with blank api_key/base_url inheriting
-    the currently-stored embedding config (mirror ProvidersCard "blank = keep")."""
+    """Resolve (model, base_url, api_key). A blank api_key keeps the stored one while
+    the endpoint stays the same; a blank base_url means "reuse the chat endpoint"."""
     stored = embeddings.load_embedding_config() or {}
     model = (body.model or "").strip()
     typed_url = (body.base_url or "").strip()
-    base_url = typed_url or stored.get("base_url", "")
+    stored_url = stored.get("base_url", "")
     api_key = (body.api_key or "").strip()
-    if not api_key and stored.get("api_key"):
+    # 原来单独配过地址、现在清空 = 改用聊天模型的端点。旧 key 属于原来那台主机，
+    # 不带过去；key 留空时 resolve_endpoint 会用聊天模型自己的 key。
+    switched_to_chat = bool(stored_url and not typed_url)
+    if not api_key and stored.get("api_key") and not switched_to_chat:
         # 已存的 key 只发往已存的地址：换了地址还留空 key，就是在把客户的 key
         # 递给新填的那台主机（和 /api/settings/es/test 同一个口子）。
-        if not _es_test_same_host(typed_url, stored.get("base_url", "")):
+        if not _es_test_same_host(typed_url, stored_url):
             raise ApiError("secret_reentry_required")
         api_key = stored["api_key"]
-    return model, base_url, api_key
+    return model, typed_url, api_key
 
 
 @app.post("/api/embedding/test")

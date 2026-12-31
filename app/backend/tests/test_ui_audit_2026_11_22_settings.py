@@ -70,3 +70,29 @@ def test_enabling_embedding_still_probes(client, monkeypatch):
     r = client.post("/api/embedding/save", json={"model": "bge-m3", "enabled": True})
     assert r.status_code == 400
     assert r.json()["code"] == "connection_test_failed"
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_clearing_embedding_url_drops_its_key(client, monkeypatch, enabled):
+    """清空 Base URL = 改用聊天模型的端点：旧厂商的 key 不能跟着发过去。"""
+    saved: dict = {}
+    monkeypatch.setattr(embeddings, "load_embedding_config", lambda: {
+        "model": "bge-m3", "base_url": "https://emb.example/v1", "api_key": "emb-key", "dims": 1024, "enabled": True,
+    })
+    monkeypatch.setattr(embeddings, "save_embedding_config", lambda cfg: saved.update(cfg))
+    monkeypatch.setattr(embeddings, "reset", lambda: None)
+    monkeypatch.setattr(main, "_kb_index_dims", AsyncMock(return_value=None))
+    probe = AsyncMock(return_value=1024)
+    monkeypatch.setattr(embeddings, "probe_embedding", probe)
+
+    form = {"model": "bge-m3", "base_url": "", "api_key": ""}
+    assert client.post("/api/embedding/test", json=form).json()["ok"] is True
+    probe.assert_awaited_with("bge-m3", "", "")  # 测的就是之后真正会用的端点
+    r = client.post("/api/embedding/save", json={**form, "enabled": enabled})
+    assert r.status_code == 200, r.text
+    assert (saved["base_url"], saved["api_key"]) == ("", "")
+
+    # 地址没变时照旧沿用已存的 key
+    r = client.post("/api/embedding/save", json={**form, "base_url": "https://emb.example/v1", "enabled": enabled})
+    assert r.status_code == 200, r.text
+    assert saved["api_key"] == "emb-key"

@@ -138,3 +138,32 @@ def test_migration_never_overwrites_an_existing_file(tmp_path, monkeypatch):
     import os
 
     assert os.environ["RST_ALERT_INGEST_INTERVAL_SECONDS"] == "99"
+
+
+def test_cleared_audit_sink_stays_cleared_after_restart(tmp_path, monkeypatch):
+    """换 webhook 主机时清掉的旧授权头，重启后不能从 .env 回来发给新主机。"""
+    import os
+
+    monkeypatch.setenv("RST_SETTINGS_FILE", str(tmp_path / "settings.yml"))
+    dotenv = {
+        "RST_AUDIT_WEBHOOK_URL": "https://old-siem.example/in",
+        "RST_AUDIT_WEBHOOK_HEADERS": "Authorization:Bearer old",
+        "RST_AUDIT_SYSLOG_URL": "udp://old-siem.example:514",
+    }
+
+    def restart():
+        for k, v in dotenv.items():
+            monkeypatch.setenv(k, v)
+        gw_settings.apply_overlay()
+
+    restart()
+    gw_settings.save({"audit.webhook_url": "https://new-siem.example/in", "audit.webhook_headers": ""})
+    restart()
+    assert os.environ["RST_AUDIT_WEBHOOK_URL"] == "https://new-siem.example/in"
+    assert "RST_AUDIT_WEBHOOK_HEADERS" not in os.environ
+    assert os.environ["RST_AUDIT_SYSLOG_URL"] == "udp://old-siem.example:514"  # 没动过的照旧
+
+    gw_settings.save({"audit.webhook_url": "", "audit.syslog_url": ""})
+    restart()
+    assert "RST_AUDIT_WEBHOOK_URL" not in os.environ
+    assert "RST_AUDIT_SYSLOG_URL" not in os.environ

@@ -46,9 +46,13 @@ async def test_embedding_blank_key_with_new_base_url_is_refused(monkeypatch):
             EmbeddingTestRequest(model="m", base_url="https://attacker.example/v1"), _Req())
     assert ei.value.code == "secret_reentry_required"
     assert seen == []
-    # blank base_url (= the stored one) still inherits the stored key
-    out = await main.embedding_test(EmbeddingTestRequest(model="m"), _Req())
+    # the stored base_url still inherits the stored key
+    out = await main.embedding_test(
+        EmbeddingTestRequest(model="m", base_url="https://embed.vendor.com/v1"), _Req())
     assert out["ok"] and seen[-1] == ("https://embed.vendor.com/v1", "sk-real")
+    # blank base_url = switch to the chat endpoint: the vendor's key stays behind
+    out = await main.embedding_test(EmbeddingTestRequest(model="m"), _Req())
+    assert out["ok"] and seen[-1] == ("", "")
 
 
 def test_llm_provider_blank_key_not_carried_to_new_base_url(tmp_path, monkeypatch):

@@ -533,6 +533,13 @@ def clear_failures(ip: str, user: str = "") -> None:
             _known_good.pop(next(iter(_known_good)))
 
 
+def is_refused_default(password: str) -> bool:
+    """出厂密码，且没有放行开关：远程登录会被拒，所以也不许再设成它。"""
+    return password == DEFAULT_PASSWORD and (
+        os.environ.get("RST_ALLOW_DEFAULT_PASSWORD", "").strip().lower() not in {"1", "true", "yes"}
+    )
+
+
 def default_password_refused(ip: str, password: str) -> bool:
     """这次登录用的就是出厂密码、又来自远程，且没有放行开关。
 
@@ -540,9 +547,7 @@ def default_password_refused(ip: str, password: str) -> bool:
     时把出厂密码写进了用户库，之后再设环境变量，库里那行并不会变，远程用
     出厂密码照样登得进来（2026-12-22 审计）。所以凭据校验通过之后再按密码
     本身判一次。"""
-    if password != DEFAULT_PASSWORD:
-        return False
-    if os.environ.get("RST_ALLOW_DEFAULT_PASSWORD", "").strip().lower() in {"1", "true", "yes"}:
+    if not is_refused_default(password):
         return False
     try:
         return not ipaddress.ip_address(ip.strip()).is_loopback

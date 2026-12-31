@@ -137,3 +137,34 @@ def test_license_key_does_not_vouch_for_content(priv, monkeypatch):
     monkeypatch.setenv("RST_LICENSE_PUBLIC_KEY_PATH", key_path)
     with pytest.raises(SignedTokenError):
         content_store.verify_pack_token(_sign(priv, _pack()))
+
+
+def _retire(monkeypatch, priv):
+    """Make ``priv`` the retired key and a fresh, unrelated key the only trusted one."""
+    monkeypatch.setattr(content_store, "_RETIRED_PACK_KEY", priv.public_key().public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+    monkeypatch.delenv("RST_CONTENT_PUBLIC_KEY_PATH")
+    content_store.reload()
+
+
+def test_pack_installed_before_the_key_change_stays_active(priv, monkeypatch):
+    content_store.apply(_sign(priv, _pack(version="2026-07-01.1", body="V1")), actor="t")
+    content_store.apply(_sign(priv, _pack(version="2026-07-02.1", body="V2")), actor="t")
+    _retire(monkeypatch, priv)
+    assert content_store.get("prompt.nl2dsl.system", "D") == "V2"
+    content_store.rollback("2026-07-01.1", actor="t")
+    assert content_store.get("prompt.nl2dsl.system", "D") == "V1"
+
+
+def test_retired_key_cannot_sign_a_new_pack(priv, monkeypatch):
+    _retire(monkeypatch, priv)
+    token = _sign(priv, _pack())
+    for install in (lambda: content_store.apply(token, actor="t"), lambda: content_store.store(token)):
+        with pytest.raises(content_store.PackSignatureError):
+            install()
+    assert content_store.list_versions() == []
+
+
+def test_retired_key_is_the_old_license_key():
+    licensing = pytest.importorskip("backend.ee.licensing")
+    assert content_store._RETIRED_PACK_KEY == licensing._PRODUCT_PUBLIC_KEY

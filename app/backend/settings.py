@@ -81,8 +81,15 @@ SENSITIVE_KEYS = {
 # 清空时在 settings.yml 里留一个空值，而不是删掉这一项。删掉的话重启后 .env 里的
 # 值又回来了 —— ES_API_KEY 压过用户名密码，界面上刚换成密码登录，重启就被旧 key
 # 顶掉。apply_overlay 读到空值会把环境变量摘掉。口令同理：换主机时清掉的旧口令，
-# 重启后不能又从 .env 回来。
-_BLANK_OVERRIDES_ENV = {"es.api_key", "es.password"}
+# 重启后不能又从 .env 回来。审计转发也一样：换了 webhook 地址时清掉的旧授权头，重启后
+# 从 .env 回来就会发给新地址；清空地址是停用转发，重启后也不能自己恢复。
+_BLANK_OVERRIDES_ENV = {
+    "es.api_key",
+    "es.password",
+    "audit.webhook_headers",
+    "audit.webhook_url",
+    "audit.syslog_url",
+}
 
 
 # settings.yml 落在 state 卷上，这五个值以前是明文躺在里面的。加密用的是

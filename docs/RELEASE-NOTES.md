@@ -19,6 +19,38 @@ delivery archive is named after.
 
 ---
 
+## 1.3.4 — 2027-01-01
+
+### Before you upgrade
+- If you forward audit events to a webhook, and you once changed its address in Settings while clearing the authorization header, clear the header and save again after this update. If the old header is set in `.env`, remove `RST_AUDIT_WEBHOOK_HEADERS` there. Then replace the old token: it may have been sent to the new address.
+- If you once cleared the embedding Base URL to reuse the chat endpoint, the old key is still stored. After this update, enter the old Base URL and key again and save, then clear the Base URL and save once more. Also replace that key at the embedding vendor: it may have been sent to the chat model's vendor.
+- **From 1.2.29 or later:** update from Settings → Online update, or run `sudo ./deploy/rst-update.sh` on the host.
+- **From 1.2.28 or earlier:** online update refuses this release. Run the install command from the README on the host instead. Read the notes for 1.3.0 below first.
+
+### Fixes
+- **Security:** an audit webhook authorization header that was cleared in Settings came back from `.env` after a restart and was then sent to the new webhook address. A cleared header now stays cleared. The same goes for a cleared webhook or syslog address, so turning forwarding off survives a restart.
+- **Security:** clearing the embedding Base URL to reuse the chat endpoint sent the stored embedding key to the chat model's vendor, and the knowledge base stopped working. The old key is now dropped and the chat endpoint is used with its own key. The connection test now tests that endpoint too.
+- The shipped password can no longer be set for an account. Before, it was accepted, and the next sign-in from another machine was refused.
+- A content pack that was imported before 1.3.0 is active again after an update. Before, it was dropped without a message in the interface and the built-in prompts were used. New packs still need the current signature.
+- The one-line summary of a real-time alert was often empty or cut off with models that always think first. They now get more room, and a cut-off summary is logged.
+
+<!-- zh -->
+
+### 升级前请注意
+- 如果您把审计事件转发到 webhook，并且曾在设置里更换地址、同时清空授权头：更新后请再清空一次并保存。如果旧授权头写在 `.env` 里，请删掉其中的 `RST_AUDIT_WEBHOOK_HEADERS`。然后更换旧令牌，它可能已经发给了新地址。
+- 如果您曾清空向量模型的 Base URL 来复用聊天端点：旧 Key 现在仍然存着。更新后请重新填写原来的 Base URL 和 Key 并保存，再清空 Base URL 保存一次。另外请到向量服务商处更换这个 Key，它可能已经发给了聊天模型的服务商。
+- **从 1.2.29 或更新的版本：** 在「设置 → 在线更新」里更新，或在宿主机上执行 `sudo ./deploy/rst-update.sh`。
+- **从 1.2.28 或更早版本：** 在线更新会拒绝这一版，请在宿主机上重新运行 README 里的安装命令。请先看下方 1.3.0 的说明。
+
+### 修复
+- **安全：** 在设置里清空的审计 webhook 授权头，重启后会从 `.env` 里恢复，并被发到新的 webhook 地址。现在清空后不会再恢复。清空 webhook 或 syslog 地址也一样，停用转发后重启仍然有效。
+- **安全：** 清空向量模型的 Base URL 来复用聊天端点时，已保存的向量 Key 会被发给聊天模型的服务商，知识库也会停止工作。现在会丢弃旧 Key，改用聊天端点和它自己的 Key；连接测试测的也是这个端点。
+- 不能再把账号密码设成出厂密码。之前可以设置成功，但下次从其他机器登录会被拒绝。
+- 1.3.0 之前导入的内容包，更新后会重新生效。之前它会失效并改用内置提示词，界面上没有提示。新的内容包仍须使用当前签名。
+- 使用总会先思考的模型时，实时告警的一句话摘要经常为空或被截断。现在给了更大的输出额度，摘要被截断时会记日志。
+
+---
+
 ## 1.3.3 — 2026-12-30
 
 ### Before you upgrade

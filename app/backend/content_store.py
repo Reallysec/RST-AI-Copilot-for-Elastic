@@ -86,6 +86,24 @@ def _write_pointer(payload: dict[str, Any]) -> None:
     os.replace(tmp, pointer)
 
 
+# Signed content packs up to 1.2.31 (it is the license key). Accepted only for packs
+# already in this gateway's own archive, which were verified when they were installed.
+# A new pack must carry the release key: the license key lives on the license server
+# and must not sign updates.
+_RETIRED_PACK_KEY = b"""-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAwTYg2qVbcBoqHh85EbXw
+CAxb0a2mGKZS+rWjXaFGU07A8cYJkTUvec1e/ElLXCB5MD80fuL28nI0xtBEhrBg
+Q7yvAhxCKyyCJ5IEaFjHTGjTQguBIMaG0qRQ1PuwtiAb1Lz2ro+jdtm/aIVfDEFS
+mdeaSdfsTgHudzJOe74PToBxXk4yncDiy+PiC97IZ1dgt7BIXgPaiWrwPJEMRUkA
+lpVAOIw229CTOHtUPeWc9ib6UJlnSjGeI+KVmpmpUdy/tWUx6cs/ENPjEb5SA4kN
+d6aaKpMWInJ2bx99D5LcgOHGhmBfRnYDv9KLpw6BPDd/c4W5BvmuPOlJ1iA53ETW
+lQXbTkN95lx+mE9T+J8jrC330d5s+fYYazwCsJo3019VIuRMMcb1CYgL7/DKAjQe
+YMCz8SPnCIa5QIyPA69mDu1QJ1k8rvjU1Z4jVcArg1CkULcf4yNKQNab03h1Wdk4
+TiuQHaEJKFSXVN3WELciX1LuXrRbF5UcQh4X6LngM1svAgMBAAE=
+-----END PUBLIC KEY-----
+"""
+
+
 def _public_pems() -> list[bytes]:
     """Trust anchors for content packs and release manifests.
 
@@ -113,10 +131,14 @@ def _public_pems() -> list[bytes]:
 _PACK_VERSION_RE = re.compile(r"[0-9A-Za-z][0-9A-Za-z.\-]*")  # e.g. 2026-07-01.1
 
 
-def verify_pack_token(token: str) -> dict[str, Any]:
+def verify_pack_token(token: str, *, installed: bool = False) -> dict[str, Any]:
     """Verify signature + envelope. Returns the validated pack dict or raises
-    SignedTokenError (reused as the signed-content error type)."""
+    SignedTokenError (reused as the signed-content error type).
+
+    ``installed``: the token comes from the local archive, so the retired key counts."""
     pems = _public_pems()
+    if installed:
+        pems = [*pems, _RETIRED_PACK_KEY]
     if not pems:
         raise SignedTokenError("no content public key configured")
     try:
@@ -183,7 +205,7 @@ def _load() -> None:
         return
     try:
         token = (_packs_dir() / f"{version}.token").read_text(encoding="utf-8")
-        pack = verify_pack_token(token)  # re-verify on load (tamper-evident at rest)
+        pack = verify_pack_token(token, installed=True)  # re-verify on load (tamper-evident at rest)
     except Exception as e:  # noqa: BLE001
         logger.warning("content_active_load_failed", extra={"version": version, "error": str(e)})
         return
@@ -262,7 +284,7 @@ def rollback(version: str, *, actor: str | None) -> dict[str, Any]:
     token_path = _packs_dir() / f"{version}.token"
     if not token_path.exists():
         raise SignedTokenError(f"content pack version {version} is not in the local archive")
-    verify_pack_token(token_path.read_text(encoding="utf-8"))  # still valid?
+    verify_pack_token(token_path.read_text(encoding="utf-8"), installed=True)  # still valid?
     _write_pointer(
         {
             "active_version": version,

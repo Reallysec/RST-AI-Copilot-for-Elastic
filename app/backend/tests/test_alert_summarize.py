@@ -73,8 +73,14 @@ def test_thinking_models_get_room_and_an_empty_summary_is_logged(monkeypatch, ca
 
     with caplog.at_level("WARNING", logger="rst.alerts.summarize"):
         assert asyncio.run(summarize.summarize(alert)) == ""
-    assert seen["max_tokens"] >= 512
+    assert seen["max_tokens"] >= 4096
     assert "alert_summary_empty" in caplog.text
+
+    # 思考占掉大半额度、正文只剩半句时也要留日志。
+    router.content = "互联网"
+    with caplog.at_level("WARNING", logger="rst.alerts.summarize"):
+        assert asyncio.run(summarize.summarize(alert)) == "互联网"
+    assert "alert_summary_truncated" in caplog.text
 
     # 英文一句话超过 80 个字符也不截断。
     router.content = "Repeated failed SSH logins against web-prod-01 from one external address suggest a brute force."

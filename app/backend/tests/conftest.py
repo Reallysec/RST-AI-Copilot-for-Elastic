@@ -55,6 +55,10 @@ try:
 except OSError:
     pass
 
+# The lifespan records the running version in the state directory. Without this the
+# suite would write app/state in the checkout and carry that record between runs.
+os.environ.setdefault("RST_STATE_DIR", tempfile.mkdtemp(prefix="rst-test-state-"))
+
 # 网关每天去 GitHub Releases 查一次新版本（所有版本都查）。lifespan 起的心跳循环
 # 在测试里也会跑到那一步 —— 指到本机一个没人监听的端口，立刻失败，不出网。
 os.environ.setdefault("RST_UPDATE_URL", "http://127.0.0.1:9")

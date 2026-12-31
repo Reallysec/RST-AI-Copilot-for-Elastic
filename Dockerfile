@@ -26,7 +26,7 @@
 ARG BACKEND_STAGE=compiler
 
 # ─── Stage 1: build the React (v2) frontend → /build/dist ───────────────────
-FROM node:22-slim AS frontend
+FROM node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS frontend
 
 WORKDIR /build
 
@@ -49,7 +49,7 @@ RUN npm run build
 # IMPORTANT: this stage MUST use the same Python minor version as the `base`
 # stage below (3.13) — a Cython .so is ABI-bound to one (platform, python)
 # pair. python:3.13-slim already ships the CPython development headers.
-FROM python:3.13-slim AS compiler
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS compiler
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -67,7 +67,9 @@ COPY app/backend ./backend
 # Compiles the target modules to <module>.cpython-313-*.so and deletes the
 # corresponding .py source + Cython .c intermediates. Fails the build loudly
 # if any target does not produce a .so.
-RUN python backend/_cython_build.py
+# strip drops the debug sections, which also carry source line numbers and names.
+RUN python backend/_cython_build.py \
+ && find backend -name "*.so" -exec strip --strip-unneeded {} +
 
 # ─── Stage 3: plaintext backend passthrough ─────────────
 # Selected with  --build-arg BACKEND_STAGE=backend-plain  to ship plain
@@ -84,7 +86,7 @@ FROM ${BACKEND_STAGE} AS backend-selected
 # The compiler and the -dev headers are only needed while pip builds; they stay
 # in this stage. Same Python minor version as `base`, for the same ABI reason
 # as the compiler stage.
-FROM python:3.13-slim AS deps
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS deps
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -102,7 +104,7 @@ COPY app/requirements.txt app/requirements.lock.txt /app/
 RUN pip install -r /app/requirements.lock.txt --prefix=/install
 
 # ─── Stage 6: Python FastAPI gateway ────────────────────────────────────────
-FROM python:3.13-slim AS base
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS base
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

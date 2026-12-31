@@ -23,7 +23,8 @@ logger = logging.getLogger("rst.alerts.summarize")
 
 # 句子长短由提示词管，这里只是兜底。给得太小（原来是 80）时，关不掉推理的模型
 # （MiniMax-M3 等）会把额度全花在思考上，正文返回空，摘要就悄悄没了。
-_MAX_TOKENS = 1024
+# 2026-12-30 用 QRadar 版的同类摘要实测：GLM-5.3 在 1024 时 6 条里有 4 条是空的，4096 时 1 条。
+_MAX_TOKENS = 4096
 # 英文一句话常超过 80 个字符，按 80 截会断在单词中间。
 _MAX_CHARS = 200
 
@@ -84,9 +85,10 @@ async def summarize(alert: dict[str, Any]) -> str:
         text = (resp.choices[0].message.content or "").strip()
         # collapse whitespace / drop any stray quotes; hard cap length
         text = " ".join(text.split()).strip('"“”')
-        if not text:
-            logger.warning("alert_summary_empty", extra={
-                "finish_reason": getattr(resp.choices[0], "finish_reason", None)})
+        finish = getattr(resp.choices[0], "finish_reason", None)
+        if not text or finish == "length":
+            logger.warning("alert_summary_truncated" if text else "alert_summary_empty",
+                           extra={"finish_reason": finish})
         return text[:_MAX_CHARS]
     except Exception as e:  # noqa: BLE001 — best-effort, never block ingest
         logger.warning("alert_summarize_failed", extra={"error": str(e)})

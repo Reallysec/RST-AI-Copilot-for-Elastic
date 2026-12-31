@@ -363,3 +363,29 @@ def test_status_reports_edition_and_entitlements(client, monkeypatch):
         "agentic_investigation": False, "incident_report": False, "scheduled_reports": False,
         "sso_oidc": False, "audit_forwarding": True, "llm_failover": False, "offline_issuance": False,
     }
+
+
+def test_shipped_password_cannot_be_set_again(client, monkeypatch):
+    """远程登录会拒绝出厂密码，所以三个入口都不许把它设上去 —— 否则界面说成功，
+    下次登录就把自己锁在外面。"""
+    monkeypatch.delenv("RST_ALLOW_DEFAULT_PASSWORD", raising=False)
+    written: list = []
+    monkeypatch.setattr(user_db, "create_user", lambda *a, **k: written.append(a))
+    monkeypatch.setattr(user_db, "update_user", lambda *a, **k: written.append(a))
+    _login(client, "boss")
+    shipped = session_auth.DEFAULT_PASSWORD
+
+    def attempts():
+        return [
+            client.post("/api/users", json={"username": "x", "password": shipped, "role": "viewer"}),
+            client.patch("/api/users/ana", json={"password": shipped}),
+            client.post("/api/auth/password", json={"current_password": _PASSWORD, "new_password": shipped}),
+        ]
+
+    for r in attempts():
+        assert r.status_code == 400, r.text
+        assert r.json()["code"] == "password_is_default"
+    assert written == []
+
+    monkeypatch.setenv("RST_ALLOW_DEFAULT_PASSWORD", "1")  # 明确放行时照旧可用
+    assert [r.status_code for r in attempts()] == [200, 200, 200]

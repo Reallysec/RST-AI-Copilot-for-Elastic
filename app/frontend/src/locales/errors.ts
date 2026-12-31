@@ -43,6 +43,7 @@ export const errorEn: Record<string, string> = {
   current_password_wrong: 'The current password is not correct.',
   password_too_short: 'The new password must be at least 8 characters.',
   password_min_length: 'The password must be at least 8 characters.',
+  password_is_default: 'You cannot use the shipped password: signing in with it from another machine is refused. Choose a different one.',
   password_in_env_only:
     'This deployment has no user database; the password lives in RST_ADMIN_PASSWORD_HASH. Generate a hash with `python -m backend.session_auth \'<new password>\'`, update .env and restart.',
   cannot_disable_self: 'You cannot disable your own account.',

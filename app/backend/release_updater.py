@@ -189,7 +189,9 @@ def request(action: str, version: str | None, requested_by: str | None) -> dict[
 
 
 def _audited_file() -> Path:
-    return Path((os.environ.get("RST_STATE_DIR") or "").strip() or "/app/state") / "update_audited"
+    # The default is /app/state in the image, and app/state in a checkout.
+    d = (os.environ.get("RST_STATE_DIR") or "").strip()
+    return (Path(d) if d else Path(__file__).resolve().parent.parent / "state") / "update_audited"
 
 
 def unaudited_result(st: dict[str, Any]) -> dict[str, Any] | None:

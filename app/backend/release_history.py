@@ -43,7 +43,9 @@ _SLACK_S = 10
 # ── the gateway's own file ───────────────────────────────────────────────────
 
 def _state_file() -> Path:
-    return Path((os.environ.get("RST_STATE_DIR") or "").strip() or "/app/state") / "release_history.json"
+    # The default is /app/state in the image, and app/state in a checkout.
+    d = (os.environ.get("RST_STATE_DIR") or "").strip()
+    return (Path(d) if d else Path(__file__).resolve().parent.parent / "state") / "release_history.json"
 
 
 def _load() -> dict[str, Any]:
